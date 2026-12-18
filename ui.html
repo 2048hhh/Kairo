@@ -256,37 +256,157 @@
     color: #fff;
   }
 
-  /* Unified Settings Drawer (Appearance + Language + Auto-Start + Close Behavior) */
-  .settings-drawer {
-    display: none;
-    padding: 9px 13px 10px;
-    border-bottom: 1px solid var(--rim-soft);
-    background: var(--drawer-bg);
+  /* Main Calendar View vs Full-Page GitHub-Style Settings View */
+  .main-view {
+    flex: 1;
+    min-height: 0;
+    display: flex;
     flex-direction: column;
-    gap: 8px;
-    max-height: min(320px, 52vh);
-    overflow-y: auto;
+    overflow: hidden;
   }
-  .settings-drawer.open { display: flex; }
-  .settings-drawer::-webkit-scrollbar { width: 4px; }
-  .settings-drawer::-webkit-scrollbar-thumb {
+  .main-view.hidden { display: none; }
+
+  .settings-page {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .settings-page.open { display: flex; }
+
+  .settings-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 13px 8px;
+    border-bottom: 1px solid var(--rim-soft);
+  }
+
+  .settings-page-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    text-shadow: var(--tshadow);
+  }
+
+  .settings-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .settings-nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 13px;
+    border-bottom: 1px solid var(--rim-soft);
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+
+  .snav-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    white-space: nowrap;
+    text-align: left;
+    text-shadow: var(--tshadow);
+    transition: all 0.14s ease;
+  }
+  .snav-btn:hover {
+    background: var(--btn-bg);
+    color: var(--text);
+  }
+  .snav-btn.active {
+    background: rgba(155, 140, 255, 0.30);
+    border-color: rgba(190, 178, 255, 0.65);
+    color: var(--text);
+  }
+
+  .settings-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 14px 16px;
+  }
+  .settings-content::-webkit-scrollbar { width: 5px; }
+  .settings-content::-webkit-scrollbar-thumb {
     background: rgba(155, 140, 255, 0.42);
     border-radius: 999px;
   }
 
-  .settings-group-title {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    color: var(--muted);
-    text-shadow: var(--tshadow);
-    padding-top: 2px;
+  .settings-pane { display: none; flex-direction: column; gap: 12px; }
+  .settings-pane.active { display: flex; }
+
+  .settings-card {
+    background: var(--card-bg);
+    border: 1px solid var(--rim-soft);
+    border-radius: 12px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
   }
 
-  .settings-sep {
-    height: 1px;
-    background: var(--rim-soft);
-    margin: 2px 0;
+  .settings-card-head {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--rim-soft);
+    text-shadow: var(--tshadow);
+  }
+
+  .setting-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .setting-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .setting-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    text-shadow: var(--tshadow);
+  }
+
+  .setting-desc {
+    font-size: 10.5px;
+    color: var(--muted);
+    line-height: 1.35;
+    text-shadow: var(--tshadow);
+  }
+
+  @media (min-width: 500px) {
+    .settings-body { flex-direction: row; }
+    .settings-nav {
+      width: 124px;
+      flex-direction: column;
+      align-items: stretch;
+      border-bottom: none;
+      border-right: 1px solid var(--rim-soft);
+      padding: 10px 8px;
+    }
   }
 
   .select-input {
@@ -506,6 +626,279 @@
     border-bottom: 1px solid var(--rim-soft);
   }
 
+  /* Long-Term Tasks Section (Collapsible, Scrollable, Independent of Daily Dates!) */
+  .long-term-wrap {
+    padding: 6px 13px 7px;
+    border-bottom: 1px solid var(--rim-soft);
+  }
+
+  .lt-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .lt-toggle-btn {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 7px;
+    text-shadow: var(--tshadow);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .lt-toggle-btn:hover { background: var(--btn-bg); }
+
+  .lt-count-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(155, 140, 255, 0.28);
+    border: 1px solid rgba(190, 178, 255, 0.45);
+    color: var(--text);
+  }
+
+  .lt-preview-txt {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 165px;
+  }
+
+  .lt-list {
+    display: none;
+    margin-top: 6px;
+    max-height: 138px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 2px;
+  }
+  .lt-list.open { display: flex; }
+  .lt-list::-webkit-scrollbar { width: 4px; }
+  .lt-list::-webkit-scrollbar-thumb {
+    background: rgba(155, 140, 255, 0.42);
+    border-radius: 999px;
+  }
+
+  .lt-card {
+    background: var(--card-bg);
+    border: 1px solid var(--rim-soft);
+    border-radius: 10px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .lt-card:hover {
+    background: var(--card-hover);
+    border-color: var(--rim);
+  }
+  .lt-card.done { opacity: 0.58; }
+
+  .lt-due-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(108, 212, 255, 0.2);
+    border: 1px solid rgba(108, 212, 255, 0.42);
+    color: var(--text);
+    white-space: nowrap;
+    text-shadow: var(--tshadow);
+  }
+  .lt-due-badge.soon {
+    background: rgba(255, 196, 99, 0.28);
+    border-color: rgba(255, 196, 99, 0.58);
+  }
+  .lt-due-badge.overdue {
+    background: rgba(255, 124, 138, 0.30);
+    border-color: rgba(255, 124, 138, 0.62);
+  }
+
+  .lt-empty {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 6px 8px;
+    border: 1px dashed var(--rim-soft);
+    border-radius: 9px;
+    text-align: center;
+    text-shadow: var(--tshadow);
+  }
+
+  .add-mode-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mode-btn {
+    flex: 1;
+    border: 1px solid var(--rim-soft);
+    background: var(--btn-bg);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    text-shadow: var(--tshadow);
+    transition: all 0.14s ease;
+  }
+  .mode-btn.active {
+    background: rgba(155, 140, 255, 0.36);
+    border-color: rgba(190, 178, 255, 0.8);
+    color: #fff;
+  }
+  .lt-deadline-row {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    text-shadow: var(--tshadow);
+    padding: 7px 8px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.16);
+    border: 1px solid var(--rim-soft);
+  }
+  body.light-theme .lt-deadline-row { background: rgba(255, 255, 255, 0.45); }
+  .lt-deadline-row.show { display: flex; }
+
+  .lt-range-inputs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .lt-range-inputs .date-input { flex: 1; min-width: 112px; }
+
+  .lt-sched-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .sched-tab {
+    border: 1px solid var(--rim-soft);
+    background: var(--btn-bg);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 3.5px 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    text-shadow: var(--tshadow);
+    transition: all 0.14s ease;
+  }
+  .sched-tab.active {
+    background: rgba(108, 212, 255, 0.30);
+    border-color: rgba(140, 224, 255, 0.72);
+    color: var(--text);
+  }
+
+  .weekday-picker {
+    display: none;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .weekday-picker.show { display: grid; }
+  .wk-pill {
+    border: 1px solid var(--rim-soft);
+    background: var(--btn-bg);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 4px 0;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s ease;
+  }
+  .wk-pill.active {
+    background: linear-gradient(135deg, rgba(155, 140, 255, 0.55), rgba(108, 212, 255, 0.42));
+    border-color: rgba(215, 210, 255, 0.85);
+    color: #fff;
+  }
+
+  .multi-cal-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .multi-cal-wrap.show { display: flex; }
+  .multi-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .multi-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .mc-day {
+    border: 1px solid transparent;
+    background: var(--btn-bg);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 3px 0;
+    font-size: 10.5px;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    text-align: center;
+  }
+  .mc-day:hover { border-color: var(--rim); }
+  .mc-day.other { opacity: 0.32; }
+  .mc-day.picked {
+    background: linear-gradient(135deg, rgba(155, 140, 255, 0.65), rgba(108, 212, 255, 0.52));
+    border-color: rgba(255, 255, 255, 0.8);
+    color: #fff;
+    font-weight: 800;
+  }
+  .picked-dates-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-height: 54px;
+    overflow-y: auto;
+  }
+  .lt-sched-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(155, 140, 255, 0.24);
+    border: 1px solid rgba(190, 178, 255, 0.45);
+    color: var(--text);
+    text-shadow: var(--tshadow);
+  }
+  .task-card.from-lt {
+    border-color: rgba(165, 152, 255, 0.48);
+  }
+
   .section-hint {
     display: flex;
     align-items: center;
@@ -650,6 +1043,7 @@
     background: transparent;
   }
   .day-dot.has-task { background: var(--accent-2); }
+  .day-dot.has-lt { background: var(--accent); }
   .day-dot.exam { background: var(--amber); }
   .day-dot.all-done { background: var(--green); }
 
@@ -958,8 +1352,15 @@
     background: var(--drawer-bg);
     flex-direction: column;
     gap: 6px;
+    max-height: 365px;
+    overflow-y: auto;
   }
   .add-drawer.open { display: flex; }
+  .add-drawer::-webkit-scrollbar { width: 4px; }
+  .add-drawer::-webkit-scrollbar-thumb {
+    background: rgba(155, 140, 255, 0.42);
+    border-radius: 999px;
+  }
 
   .field {
     width: 100%;
@@ -1115,64 +1516,126 @@
         </div>
       </div>
 
-      <!-- Unified Settings Drawer (Appearance + Language + Startup + Close Behavior) -->
-      <div class="settings-drawer" id="settings-drawer">
-        <div class="settings-group-title" id="lbl-sec-appearance">🎨 外观</div>
-        <div class="theme-row">
-          <span id="lbl-glass-color">玻璃颜色</span>
-          <div class="swatches" id="color-swatches">
-            <button class="swatch" data-color="#141826" style="background:#141826" title="星夜黑"></button>
-            <button class="swatch" data-color="#251a42" style="background:#251a42" title="深空紫"></button>
-            <button class="swatch" data-color="#102840" style="background:#102840" title="冰川蓝"></button>
-            <button class="swatch" data-color="#122d24" style="background:#122d24" title="森雾绿"></button>
-            <button class="swatch" data-color="#381b30" style="background:#381b30" title="樱雾粉"></button>
-            <button class="swatch" data-color="#eef3ff" style="background:#eef3ff" title="清透白"></button>
-            <label class="color-picker-wrap" title="自由选色">
-              <input type="color" id="custom-color-input" value="#141826" />
-              <span id="lbl-custom-color">自选</span>
-            </label>
-          </div>
-        </div>
-        <div class="theme-row">
-          <span id="lbl-opacity">不透明度</span>
-          <input class="opacity-slider" id="opacity-slider" type="range" min="0" max="100" step="1" value="35" />
-          <span id="opacity-val" style="min-width:38px;text-align:right;font-weight:700">35%</span>
-        </div>
-        <div class="theme-row">
-          <span id="lbl-frost">磨砂模糊</span>
-          <button class="icon-btn" id="btn-frost" title="关闭=纯净 0%-100% 顺滑线性玻璃；开启=叠加 Win11 系统磨砂">关 · 纯净顺滑</button>
+      <!-- Dedicated GitHub-Style Full Settings Page -->
+      <div class="settings-page" id="settings-page">
+        <div class="settings-topbar">
+          <button class="icon-btn" id="btn-settings-back">← 返回日程</button>
+          <span class="settings-page-title" id="lbl-settings-heading">⚙️ 设置</span>
+          <span style="width:52px"></span>
         </div>
 
-        <div class="settings-sep"></div>
-        <div class="settings-group-title" id="lbl-sec-general">⚙️ 通用</div>
-        <div class="theme-row">
-          <span id="lbl-language">界面语言</span>
-          <select class="select-input" id="lang-select">
-            <option value="zh-CN">简体中文</option>
-            <option value="zh-TW">繁體中文</option>
-            <option value="en">English</option>
-            <option value="ja">日本語</option>
-            <option value="ko">한국어</option>
-          </select>
-        </div>
-        <div class="theme-row">
-          <span id="lbl-autostart">开机自启动</span>
-          <button class="toggle-pill" id="btn-autostart">已关闭</button>
-        </div>
-        <div class="theme-row">
-          <span id="lbl-always-on-top">始终显示在最上层</span>
-          <button class="toggle-pill on" id="btn-always-on-top">已开启</button>
-        </div>
-        <div class="theme-row">
-          <span id="lbl-close-action">关闭窗口后</span>
-          <select class="select-input" id="close-action-select">
-            <option value="ask">每次询问</option>
-            <option value="collapse">回到灵动岛</option>
-            <option value="exit">关闭程序</option>
-          </select>
+        <div class="settings-body">
+          <nav class="settings-nav" id="settings-nav">
+            <button class="snav-btn active" data-spane="appearance" id="snav-appearance">🎨 外观</button>
+            <button class="snav-btn" data-spane="general" id="snav-general">⚙️ 通用</button>
+            <button class="snav-btn" data-spane="data" id="snav-data">📂 数据与关于</button>
+          </nav>
+
+          <div class="settings-content">
+            <!-- Pane 1: Appearance -->
+            <div class="settings-pane active" id="spane-appearance">
+              <div class="settings-card">
+                <div class="settings-card-head" id="lbl-sec-appearance">🎨 外观</div>
+                <div class="theme-row" style="flex-direction:column;align-items:stretch;gap:7px">
+                  <span class="setting-name" id="lbl-glass-color">玻璃颜色</span>
+                  <div class="swatches" id="color-swatches">
+                    <button class="swatch" data-color="#141826" style="background:#141826" title="星夜黑"></button>
+                    <button class="swatch" data-color="#251a42" style="background:#251a42" title="深空紫"></button>
+                    <button class="swatch" data-color="#102840" style="background:#102840" title="冰川蓝"></button>
+                    <button class="swatch" data-color="#122d24" style="background:#122d24" title="森雾绿"></button>
+                    <button class="swatch" data-color="#381b30" style="background:#381b30" title="樱雾粉"></button>
+                    <button class="swatch" data-color="#eef3ff" style="background:#eef3ff" title="清透白"></button>
+                    <label class="color-picker-wrap" title="自由选色">
+                      <input type="color" id="custom-color-input" value="#141826" />
+                      <span id="lbl-custom-color">自选</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="theme-row">
+                  <span class="setting-name" id="lbl-opacity">不透明度</span>
+                  <input class="opacity-slider" id="opacity-slider" type="range" min="0" max="100" step="1" value="35" />
+                  <span id="opacity-val" style="min-width:38px;text-align:right;font-weight:700">35%</span>
+                </div>
+                <div class="setting-item">
+                  <div class="setting-meta">
+                    <span class="setting-name" id="lbl-frost">磨砂模糊</span>
+                    <span class="setting-desc" id="desc-frost">关闭为纯净 0%–100% 线性玻璃，开启叠加 Win11 亚克力</span>
+                  </div>
+                  <button class="icon-btn" id="btn-frost">关 · 纯净顺滑</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane 2: General -->
+            <div class="settings-pane" id="spane-general">
+              <div class="settings-card">
+                <div class="settings-card-head" id="lbl-sec-general">⚙️ 通用</div>
+                <div class="setting-item">
+                  <div class="setting-meta">
+                    <span class="setting-name" id="lbl-language">界面语言</span>
+                    <span class="setting-desc" id="desc-language">同步切换主界面与右下角系统托盘菜单</span>
+                  </div>
+                  <select class="select-input" id="lang-select">
+                    <option value="zh-CN">简体中文</option>
+                    <option value="zh-TW">繁體中文</option>
+                    <option value="en">English</option>
+                    <option value="ja">日本語</option>
+                    <option value="ko">한국어</option>
+                  </select>
+                </div>
+                <div class="setting-item">
+                  <div class="setting-meta">
+                    <span class="setting-name" id="lbl-autostart">开机自启动</span>
+                    <span class="setting-desc" id="desc-autostart">登录 Windows 后自动静默启动 Kairo</span>
+                  </div>
+                  <button class="toggle-pill" id="btn-autostart">已关闭</button>
+                </div>
+                <div class="setting-item">
+                  <div class="setting-meta">
+                    <span class="setting-name" id="lbl-always-on-top">始终显示在最上层</span>
+                    <span class="setting-desc" id="desc-always-on-top">关闭后可被全屏应用或普通窗口覆盖</span>
+                  </div>
+                  <button class="toggle-pill on" id="btn-always-on-top">已开启</button>
+                </div>
+                <div class="setting-item">
+                  <div class="setting-meta">
+                    <span class="setting-name" id="lbl-close-action">关闭窗口后</span>
+                    <span class="setting-desc" id="desc-close-action">点击右上角 × 按钮时的默认行为</span>
+                  </div>
+                  <select class="select-input" id="close-action-select">
+                    <option value="ask">每次询问</option>
+                    <option value="collapse">回到灵动岛</option>
+                    <option value="exit">关闭程序</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane 3: Data & About -->
+            <div class="settings-pane" id="spane-data">
+              <div class="settings-card">
+                <div class="settings-card-head" id="lbl-sec-data">📂 数据与关于</div>
+                <div class="setting-item">
+                  <div class="setting-meta">
+                    <span class="setting-name" id="lbl-local-data">本地日程数据</span>
+                    <span class="setting-desc" id="desc-local-data">所有安排与配置均仅保存在本地 schedule_data.json</span>
+                  </div>
+                  <button class="icon-btn" id="btn-settings-open-folder">📂 打开目录</button>
+                </div>
+                <div class="setting-item">
+                  <div class="setting-meta">
+                    <span class="setting-name">Kairo</span>
+                    <span class="setting-desc" id="desc-about">Windows 11 Floating Glass Calendar · Local-First</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
+      <!-- Main Calendar Dashboard View -->
+      <div class="main-view" id="main-view">
       <!-- Top All-Events Overview Strip (Mouse Wheel Scrolls Horizontally!) -->
       <div class="all-events-wrap">
         <div class="section-hint">
@@ -1180,6 +1643,20 @@
           <span id="lbl-scroll-horiz">滚轮左右滑动</span>
         </div>
         <div class="all-events-strip" id="all-events-strip"></div>
+      </div>
+
+      <!-- Long-Term Goals / Ongoing Tasks Section -->
+      <div class="long-term-wrap" id="long-term-wrap">
+        <div class="lt-bar">
+          <button class="lt-toggle-btn" id="btn-toggle-lt">
+            <span id="lbl-lt-title">🎯 长期任务</span>
+            <span class="lt-count-pill" id="lt-count">0/0</span>
+            <span class="lt-preview-txt" id="lt-preview"></span>
+            <span id="lt-arrow" style="font-size:10px;color:var(--muted)">▴</span>
+          </button>
+          <button class="icon-btn" id="btn-add-lt" title="新增长期任务">+ 长期</button>
+        </div>
+        <div class="lt-list open" id="lt-list"></div>
       </div>
 
       <!-- Calendar Section (Mouse Wheel Scrolls Week / Month!) -->
@@ -1220,8 +1697,41 @@
 
       <!-- Inline Add Task + URL/Local-File Attachment Drawer -->
       <div class="add-drawer" id="add-drawer">
+        <div class="add-mode-row">
+          <button class="mode-btn active" id="btn-mode-daily">📅 当天日程</button>
+          <button class="mode-btn" id="btn-mode-lt">🎯 长期任务</button>
+        </div>
         <input class="field" id="inp-title" placeholder="任务内容（例如：阅读项目文档并整理笔记）" />
         <input class="field" id="inp-note" placeholder="可选备注（例如：重点看异常处理）" />
+        <div class="lt-deadline-row" id="lt-deadline-row">
+          <div class="lt-sched-tabs">
+            <button class="sched-tab active" id="btn-sched-range">📅 起止时间段</button>
+            <button class="sched-tab" id="btn-sched-weekdays">🔁 按每周几</button>
+            <button class="sched-tab" id="btn-sched-dates">🗓️ 月历多选</button>
+          </div>
+
+          <div id="lt-range-box">
+            <div id="lbl-lt-range" style="font-size:10.5px;margin-bottom:4px">任务时间范围（可选）</div>
+            <div class="lt-range-inputs">
+              <input class="date-input" id="inp-lt-start" type="date" title="开始日期" />
+              <span>→</span>
+              <input class="date-input" id="inp-lt-end" type="date" title="结束日期" />
+            </div>
+          </div>
+
+          <div class="weekday-picker" id="lt-weekday-picker"></div>
+
+          <div class="multi-cal-wrap" id="lt-multi-cal">
+            <div class="multi-cal-head">
+              <button class="icon-btn" id="btn-mc-prev" style="padding:1px 7px">‹</button>
+              <span id="mc-month-label">2026年12月</span>
+              <button class="icon-btn" id="btn-mc-next" style="padding:1px 7px">›</button>
+            </div>
+            <div class="month-weekdays" id="mc-weekdays"></div>
+            <div class="multi-cal-grid" id="mc-grid"></div>
+            <div class="picked-dates-chips" id="mc-picked-chips"></div>
+          </div>
+        </div>
         <div class="row-2">
           <input class="field" id="inp-url-label" placeholder="链接名称（可选）" style="flex:0.85" />
           <input class="field" id="inp-url" placeholder="粘贴网址 https://... 或本地路径" style="flex:1.6" />
@@ -1241,6 +1751,7 @@
       <div class="footer">
         <button class="icon-btn" id="btn-open-folder" title="打开程序与数据目录">📂 数据目录</button>
         <button class="primary-btn" id="btn-open-add">+ 新增日程 / 链接</button>
+      </div>
       </div>
 
       <!-- First-Close Choice Modal -->
@@ -1296,6 +1807,16 @@
       collapse: "收起",
       secAppearance: "🎨 外观",
       secGeneral: "⚙️ 通用",
+      secData: "📂 数据与关于",
+      backToMain: "← 返回日程",
+      localData: "本地日程数据",
+      openFolderShort: "📂 打开目录",
+      descFrost: "关闭为纯净 0%–100% 线性玻璃，开启叠加 Win11 亚克力",
+      descLanguage: "同步切换主界面与右下角系统托盘菜单",
+      descAutostart: "登录 Windows 后自动静默启动 Kairo",
+      descTop: "关闭后可被全屏应用或普通窗口覆盖",
+      descClose: "点击右上角 × 按钮时的默认行为",
+      descLocalData: "所有安排与配置均仅保存在本地 schedule_data.json",
       glassColor: "玻璃颜色",
       customColor: "自选",
       opacity: "不透明度",
@@ -1313,6 +1834,27 @@
       caExit: "关闭程序",
       allEvents: "📌 全部日程总览",
       scrollHoriz: "滚轮左右滑动",
+      ltTitle: "🎯 长期任务",
+      ltAddShort: "+ 长期",
+      ltEmpty: "暂无长期任务，点右侧 + 长期 添加跨天目标与常用链接",
+      ltDeadlineLabel: "任务时间范围（可选）",
+      schedRange: "📅 起止时间段",
+      schedWeekdays: "🔁 按每周几",
+      schedDates: "🗓️ 月历多选",
+      ltBadge: "🎯 长期",
+      editBtn: "编辑",
+      everyWk: (list) => `每周 ${list}`,
+      pickedCnt: (n) => `自选 ${n} 天`,
+      toastNeedWk: "请至少选择一天星期几",
+      toastNeedDates: "请在月历里至少点选一个日期",
+      toastBadRange: "结束日期不能早于开始日期",
+      toastUpdatedLt: "已更新长期任务",
+      modeDaily: "📅 当天日程",
+      modeLt: "🎯 长期任务",
+      dueToday: "今天截止",
+      dueLeft: (n) => `剩 ${n} 天`,
+      dueOver: (n) => `逾期 ${n} 天`,
+      toastSavedLt: "已添加到长期任务",
       expandMonth: "▾ 展开月历",
       collapseMonth: "▴ 收起月历",
       scrollDay: "滚轮逐日切换",
@@ -1377,6 +1919,16 @@
       collapse: "收合",
       secAppearance: "🎨 外觀",
       secGeneral: "⚙️ 一般",
+      secData: "📂 資料與關於",
+      backToMain: "← 返回日程",
+      localData: "本機日程資料",
+      openFolderShort: "📂 開啟目錄",
+      descFrost: "關閉為純淨 0%–100% 線性玻璃，開啟疊加 Win11 亞克力",
+      descLanguage: "同步切換主介面與右下角系統匣選單",
+      descAutostart: "登入 Windows 後自動靜默啟動 Kairo",
+      descTop: "關閉後可被全螢幕應用或一般視窗覆蓋",
+      descClose: "點擊右上角 × 按鈕時的預設行為",
+      descLocalData: "所有安排與設定均僅保存在本機 schedule_data.json",
       glassColor: "玻璃顏色",
       customColor: "自選",
       opacity: "不透明度",
@@ -1394,6 +1946,27 @@
       caExit: "結束程式",
       allEvents: "📌 全部日程總覽",
       scrollHoriz: "滾輪左右滑動",
+      ltTitle: "🎯 長期任務",
+      ltAddShort: "+ 長期",
+      ltEmpty: "尚無長期任務，點右側 + 長期 新增跨天目標與常用連結",
+      ltDeadlineLabel: "任務時間範圍（選填）",
+      schedRange: "📅 起訖時間段",
+      schedWeekdays: "🔁 按每週幾",
+      schedDates: "🗓️ 月曆多選",
+      ltBadge: "🎯 長期",
+      editBtn: "編輯",
+      everyWk: (list) => `每週 ${list}`,
+      pickedCnt: (n) => `自選 ${n} 天`,
+      toastNeedWk: "請至少選擇一個星期",
+      toastNeedDates: "請在月曆中至少點選一個日期",
+      toastBadRange: "結束日期不可早於開始日期",
+      toastUpdatedLt: "已更新長期任務",
+      modeDaily: "📅 當天日程",
+      modeLt: "🎯 長期任務",
+      dueToday: "今天截止",
+      dueLeft: (n) => `剩 ${n} 天`,
+      dueOver: (n) => `逾期 ${n} 天`,
+      toastSavedLt: "已新增至長期任務",
       expandMonth: "▾ 展開月曆",
       collapseMonth: "▴ 收合月曆",
       scrollDay: "滾輪逐日切換",
@@ -1458,6 +2031,16 @@
       collapse: "Hide",
       secAppearance: "🎨 Appearance",
       secGeneral: "⚙️ General",
+      secData: "📂 Data & About",
+      backToMain: "← Back",
+      localData: "Local Schedule Data",
+      openFolderShort: "📂 Open Folder",
+      descFrost: "Off = smooth 0–100% linear glass; On = Win11 Acrylic blur",
+      descLanguage: "Syncs both UI and Windows system tray menu",
+      descAutostart: "Launch Kairo silently on Windows sign-in",
+      descTop: "Turn off to allow fullscreen or regular windows above Kairo",
+      descClose: "Default behavior when clicking the × close button",
+      descLocalData: "All schedules and settings stay locally in schedule_data.json",
       glassColor: "Glass Color",
       customColor: "Custom",
       opacity: "Opacity",
@@ -1475,6 +2058,27 @@
       caExit: "Exit App",
       allEvents: "📌 All Events",
       scrollHoriz: "Wheel to scroll",
+      ltTitle: "🎯 Long-Term",
+      ltAddShort: "+ Goal",
+      ltEmpty: "No long-term goals yet — click + Goal to pin ongoing projects",
+      ltDeadlineLabel: "Date range (optional)",
+      schedRange: "📅 Date Range",
+      schedWeekdays: "🔁 Weekdays",
+      schedDates: "🗓️ Pick Dates",
+      ltBadge: "🎯 Goal",
+      editBtn: "Edit",
+      everyWk: (list) => `Every ${list}`,
+      pickedCnt: (n) => `${n} dates`,
+      toastNeedWk: "Select at least one weekday",
+      toastNeedDates: "Pick at least one date on the calendar",
+      toastBadRange: "End date cannot be before start date",
+      toastUpdatedLt: "Long-term task updated",
+      modeDaily: "📅 Daily Task",
+      modeLt: "🎯 Long-Term",
+      dueToday: "Due today",
+      dueLeft: (n) => `${n}d left`,
+      dueOver: (n) => `${n}d overdue`,
+      toastSavedLt: "Added to Long-Term tasks",
       expandMonth: "▾ Month",
       collapseMonth: "▴ Week",
       scrollDay: "Wheel by day",
@@ -1539,6 +2143,16 @@
       collapse: "収納",
       secAppearance: "🎨 外観",
       secGeneral: "⚙️ 一般",
+      secData: "📂 データ・情報",
+      backToMain: "← 戻る",
+      localData: "ローカルデータ",
+      openFolderShort: "📂 フォルダを開く",
+      descFrost: "オフ=滑らかな線形ガラス、オン=Win11 すりガラス",
+      descLanguage: "画面とタスクトレイメニューを同期切り替え",
+      descAutostart: "Windows サインイン時に自動起動",
+      descTop: "オフにすると他のウィンドウの背後に回せます",
+      descClose: "右上の × ボタンを押したときの動作",
+      descLocalData: "すべての予定と設定はローカルにのみ保存されます",
       glassColor: "ガラス色",
       customColor: "自由",
       opacity: "不透明度",
@@ -1556,6 +2170,27 @@
       caExit: "アプリを終了",
       allEvents: "📌 全スケジュール",
       scrollHoriz: "ホイールで横移動",
+      ltTitle: "🎯 長期タスク",
+      ltAddShort: "+ 長期",
+      ltEmpty: "長期タスクはまだありません（右の + 長期 から追加）",
+      ltDeadlineLabel: "期間（任意）",
+      schedRange: "📅 期間指定",
+      schedWeekdays: "🔁 曜日指定",
+      schedDates: "🗓️ 日付選択",
+      ltBadge: "🎯 長期",
+      editBtn: "編集",
+      everyWk: (list) => `毎週 ${list}`,
+      pickedCnt: (n) => `${n}日指定`,
+      toastNeedWk: "曜日を1つ以上選んでください",
+      toastNeedDates: "カレンダーから日付を1つ以上選んでください",
+      toastBadRange: "終了日は開始日以降にしてください",
+      toastUpdatedLt: "長期タスクを更新しました",
+      modeDaily: "📅 当日の予定",
+      modeLt: "🎯 長期タスク",
+      dueToday: "今日まで",
+      dueLeft: (n) => `残り ${n}日`,
+      dueOver: (n) => `${n}日超過`,
+      toastSavedLt: "長期タスクに追加しました",
       expandMonth: "▾ 月表示",
       collapseMonth: "▴ 週表示",
       scrollDay: "ホイールで日移動",
@@ -1620,6 +2255,16 @@
       collapse: "접기",
       secAppearance: "🎨 외관",
       secGeneral: "⚙️ 일반",
+      secData: "📂 데이터 · 정보",
+      backToMain: "← 돌아가기",
+      localData: "로컬 일정 데이터",
+      openFolderShort: "📂 폴더 열기",
+      descFrost: "꺼짐=매끄러운 선형 유리, 켜짐=Win11 흐림 효과",
+      descLanguage: "UI와 작업 표시줄 트레이 메뉴 언어를 함께 전환",
+      descAutostart: "Windows 로그인 시 Kairo 자동 실행",
+      descTop: "끄면 전체 화면이나 일반 창 뒤로 가려질 수 있습니다",
+      descClose: "오른쪽 위 × 버튼 클릭 시 기본 동작",
+      descLocalData: "모든 일정과 설정은 로컬 schedule_data.json에만 저장됩니다",
       glassColor: "유리 색상",
       customColor: "선택",
       opacity: "불투명도",
@@ -1637,6 +2282,27 @@
       caExit: "프로그램 종료",
       allEvents: "📌 전체 일정",
       scrollHoriz: "휠로 가로 이동",
+      ltTitle: "🎯 장기 목표",
+      ltAddShort: "+ 장기",
+      ltEmpty: "장기 목표가 없습니다. 오른쪽 + 장기 버튼으로 추가하세요",
+      ltDeadlineLabel: "기간 설정 (선택)",
+      schedRange: "📅 기간 지정",
+      schedWeekdays: "🔁 요일 반복",
+      schedDates: "🗓️ 날짜 선택",
+      ltBadge: "🎯 장기",
+      editBtn: "수정",
+      everyWk: (list) => `매주 ${list}`,
+      pickedCnt: (n) => `${n}일 선택`,
+      toastNeedWk: "요일을 하나 이상 선택하세요",
+      toastNeedDates: "달력에서 날짜를 하나 이상 선택하세요",
+      toastBadRange: "종료일은 시작일보다 빠를 수 없습니다",
+      toastUpdatedLt: "장기 목표가 수정되었습니다",
+      modeDaily: "📅 당일 일정",
+      modeLt: "🎯 장기 목표",
+      dueToday: "오늘 마감",
+      dueLeft: (n) => `${n}일 남음`,
+      dueOver: (n) => `${n}일 지남`,
+      toastSavedLt: "장기 목표에 저장되었습니다",
       expandMonth: "▾ 월간",
       collapseMonth: "▴ 주간",
       scrollDay: "휠로 일별 이동",
@@ -1701,9 +2367,75 @@
       auto_start: false,
       always_on_top: true,
       close_action: "ask",
+      long_term_open: true,
     },
+    long_term: [],
     days: {},
   };
+  let addTargetMode = "daily"; // "daily" | "long_term"
+  let ltScheduleType = "range"; // "range" | "weekdays" | "dates"
+  let draftWeekdays = new Set([1, 3, 5]); // JS getDay(): 0=Sun..6=Sat
+  let draftPickedDates = new Set();
+  let mcViewMonth = new Date();
+  let editingLtId = null;
+
+  function doesLongTermMatchDate(lt, dateStr) {
+    if (!lt || lt.done) return false;
+    const stype = lt.schedule_type || "range";
+    if (stype === "dates") {
+      return Array.isArray(lt.dates) && lt.dates.includes(dateStr);
+    }
+    const start = lt.start_date || "";
+    const end = lt.end_date || lt.deadline || "";
+    if (start && dateStr < start) return false;
+    if (end && dateStr > end) return false;
+    if (stype === "weekdays") {
+      const dow = parseDate(dateStr).getDay();
+      return Array.isArray(lt.weekdays) && lt.weekdays.includes(dow);
+    }
+    // "range" mode: only appears on daily calendar if a start or end date is specified
+    return Boolean(start || end);
+  }
+
+  function getMatchingLongTermTasks(dateStr) {
+    if (!Array.isArray(appData.long_term)) return [];
+    return appData.long_term.filter(lt => doesLongTermMatchDate(lt, dateStr));
+  }
+
+  function isLtDoneOnDate(lt, dateStr) {
+    return Boolean(lt.done || (Array.isArray(lt.completed_dates) && lt.completed_dates.includes(dateStr)));
+  }
+
+  function formatShortDotDate(ds) {
+    if (!ds) return "";
+    const [y, m, d] = ds.split("-").map(Number);
+    return `${y}.${m}.${d}`;
+  }
+
+  function formatLongTermScheduleSummary(lt) {
+    const t = L();
+    const stype = lt.schedule_type || "range";
+    const start = lt.start_date || "";
+    const end = lt.end_date || lt.deadline || "";
+    const parts = [];
+    if (start && end) parts.push(`${formatShortDotDate(start)}–${formatShortDotDate(end)}`);
+    else if (start) parts.push(`${formatShortDotDate(start)}→`);
+    else if (end) parts.push(`→${formatShortDotDate(end)}`);
+
+    if (stype === "weekdays" && Array.isArray(lt.weekdays) && lt.weekdays.length > 0) {
+      const order = [1, 2, 3, 4, 5, 6, 0];
+      const names = order.filter(w => lt.weekdays.includes(w)).map(w => t.weekdays[w]).join("·");
+      parts.push(t.everyWk(names));
+    } else if (stype === "dates" && Array.isArray(lt.dates) && lt.dates.length > 0) {
+      const sorted = [...lt.dates].sort();
+      const preview = sorted.slice(0, 3).map(ds => {
+        const d = parseDate(ds);
+        return `${d.getMonth() + 1}/${d.getDate()}`;
+      }).join(", ");
+      parts.push(sorted.length > 3 ? `${t.pickedCnt(sorted.length)} (${preview}…)` : `${t.pickedCnt(sorted.length)} (${preview})`);
+    }
+    return parts.join(" · ");
+  }
 
   function L() {
     const lang = (appData.meta && appData.meta.language) || "zh-CN";
@@ -1720,6 +2452,20 @@
 
     document.getElementById("lbl-sec-appearance").textContent = t.secAppearance;
     document.getElementById("lbl-sec-general").textContent = t.secGeneral;
+    document.getElementById("lbl-sec-data").textContent = t.secData;
+    document.getElementById("snav-appearance").textContent = t.secAppearance;
+    document.getElementById("snav-general").textContent = t.secGeneral;
+    document.getElementById("snav-data").textContent = t.secData;
+    document.getElementById("btn-settings-back").textContent = t.backToMain;
+    document.getElementById("lbl-settings-heading").textContent = t.settings;
+    document.getElementById("lbl-local-data").textContent = t.localData;
+    document.getElementById("btn-settings-open-folder").textContent = t.openFolderShort;
+    document.getElementById("desc-frost").textContent = t.descFrost;
+    document.getElementById("desc-language").textContent = t.descLanguage;
+    document.getElementById("desc-autostart").textContent = t.descAutostart;
+    document.getElementById("desc-always-on-top").textContent = t.descTop;
+    document.getElementById("desc-close-action").textContent = t.descClose;
+    document.getElementById("desc-local-data").textContent = t.descLocalData;
     document.getElementById("lbl-glass-color").textContent = t.glassColor;
     document.getElementById("lbl-custom-color").textContent = t.customColor;
     document.getElementById("lbl-opacity").textContent = t.opacity;
@@ -1731,6 +2477,14 @@
 
     document.getElementById("lbl-all-events").textContent = t.allEvents;
     document.getElementById("lbl-scroll-horiz").textContent = t.scrollHoriz;
+    document.getElementById("lbl-lt-title").textContent = t.ltTitle;
+    document.getElementById("btn-add-lt").textContent = t.ltAddShort;
+    document.getElementById("lbl-lt-range").textContent = t.ltDeadlineLabel;
+    document.getElementById("btn-sched-range").textContent = t.schedRange;
+    document.getElementById("btn-sched-weekdays").textContent = t.schedWeekdays;
+    document.getElementById("btn-sched-dates").textContent = t.schedDates;
+    document.getElementById("btn-mode-daily").textContent = t.modeDaily;
+    document.getElementById("btn-mode-lt").textContent = t.modeLt;
     document.getElementById("lbl-scroll-day").textContent = t.scrollDay;
 
     const mw = document.getElementById("month-weekdays");
@@ -1889,9 +2643,10 @@
     const tStr = todayStr();
     const d = parseDate(tStr);
     const info = getDayInfo(tStr);
-    const tasks = info ? info.tasks : [];
-    const doneCount = tasks.filter(x => x.done).length;
-    const total = tasks.length;
+    const dayTasks = info ? info.tasks : [];
+    const ltTasks = getMatchingLongTermTasks(tStr);
+    const doneCount = dayTasks.filter(x => x.done).length + ltTasks.filter(lt => isLtDoneOnDate(lt, tStr)).length;
+    const total = dayTasks.length + ltTasks.length;
 
     document.getElementById("pill-date").textContent =
       t.formatPillDate(d.getMonth() + 1, d.getDate(), t.weekdays[d.getDay()]);
@@ -1901,7 +2656,7 @@
     const badge = document.getElementById("pill-badge");
     badge.className = "pill-badge";
 
-    const nextPending = tasks.find(x => !x.done);
+    const nextPending = dayTasks.find(x => !x.done) || ltTasks.find(lt => !isLtDoneOnDate(lt, tStr));
     if (total === 0) {
       const upcoming = Object.keys(appData.days).filter(k => k > tStr && (appData.days[k].tasks || []).length > 0).sort()[0];
       if (upcoming) {
@@ -1921,7 +2676,7 @@
     } else {
       if (info && info.tag_type === "exam") dot.classList.add("exam");
       badge.textContent = `${doneCount}/${total}`;
-      document.getElementById("pill-task").textContent = nextPending ? nextPending.title : (info.title || t.appName);
+      document.getElementById("pill-task").textContent = nextPending ? nextPending.title : ((info && info.title) || t.appName);
     }
   }
 
@@ -1968,10 +2723,15 @@
 
   function dayDotClass(dateStr) {
     const info = getDayInfo(dateStr);
-    if (!info || !info.tasks || info.tasks.length === 0) return "";
-    if (info.tasks.every(t => t.done)) return "all-done";
-    if (info.tag_type === "exam") return "exam";
-    return "has-task";
+    const dayTasks = (info && info.tasks) ? info.tasks : [];
+    const ltTasks = getMatchingLongTermTasks(dateStr);
+    if (dayTasks.length === 0 && ltTasks.length === 0) return "";
+    const allDayDone = dayTasks.every(x => x.done);
+    const allLtDone = ltTasks.every(lt => isLtDoneOnDate(lt, dateStr));
+    if (allDayDone && allLtDone) return "all-done";
+    if (info && info.tag_type === "exam" && dayTasks.length > 0) return "exam";
+    if (dayTasks.length > 0) return "has-task";
+    return "has-lt";
   }
 
   function renderCalendar() {
@@ -2079,8 +2839,9 @@
     titleInp.placeholder = t.dayPlaceholder(dateNice);
 
     const tasks = info ? info.tasks : [];
-    const done = tasks.filter(x => x.done).length;
-    const total = tasks.length;
+    const matchedLt = getMatchingLongTermTasks(selectedDate);
+    const done = tasks.filter(x => x.done).length + matchedLt.filter(lt => isLtDoneOnDate(lt, selectedDate)).length;
+    const total = tasks.length + matchedLt.length;
     const pct = total ? Math.round((done / total) * 100) : 0;
     document.getElementById("progress-text").textContent = t.doneProgress(done, total);
     document.getElementById("progress-fill").style.width = `${pct}%`;
@@ -2091,6 +2852,75 @@
       listEl.innerHTML = `<div class="empty-state">${t.emptyDay(dateNice)}</div>`;
       return;
     }
+
+    // Render matched long-term tasks for this date (with independent per-day completion!)
+    matchedLt.forEach((lt) => {
+      const dayDone = isLtDoneOnDate(lt, selectedDate);
+      const card = document.createElement("div");
+      card.className = "task-card from-lt" + (dayDone ? " done" : "");
+
+      const top = document.createElement("div");
+      top.className = "task-top";
+
+      const chk = document.createElement("div");
+      chk.className = "chk" + (dayDone ? " checked" : "");
+      chk.textContent = "✓";
+      chk.onclick = async () => {
+        if (!Array.isArray(lt.completed_dates)) lt.completed_dates = [];
+        const i = lt.completed_dates.indexOf(selectedDate);
+        if (i >= 0) lt.completed_dates.splice(i, 1);
+        else lt.completed_dates.push(selectedDate);
+        await persist();
+        renderAll();
+      };
+
+      const body = document.createElement("div");
+      body.className = "task-body";
+      const ttl = document.createElement("div");
+      ttl.className = "task-title";
+      ttl.textContent = lt.title;
+      body.appendChild(ttl);
+      if (lt.note) {
+        const nt = document.createElement("div");
+        nt.className = "task-note";
+        nt.textContent = lt.note;
+        body.appendChild(nt);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "task-actions";
+      const tag = document.createElement("span");
+      tag.className = "lt-sched-tag";
+      tag.textContent = t.ltBadge;
+      tag.title = formatLongTermScheduleSummary(lt);
+      actions.appendChild(tag);
+
+      top.append(chk, body, actions);
+      card.appendChild(top);
+
+      if (lt.links && lt.links.length > 0) {
+        const linksRow = document.createElement("div");
+        linksRow.className = "links-row";
+        lt.links.forEach(lk => {
+          const isWeb = lk.type === "url" || /^https?:\/\//i.test(lk.target || "");
+          const pill = document.createElement("button");
+          pill.className = "link-pill " + (isWeb ? "url" : "file");
+          pill.title = lk.target;
+          pill.textContent = `${isWeb ? "🌐" : "📁"} ${lk.label || lk.target}`;
+          pill.onclick = async (e) => {
+            e.stopPropagation();
+            if (window.pywebview && window.pywebview.api) {
+              const res = await window.pywebview.api.open_link(lk.target, isWeb ? "url" : "file");
+              showToast(res.message || (res.ok ? "OK" : "Error"));
+            }
+          };
+          linksRow.appendChild(pill);
+        });
+        card.appendChild(linksRow);
+      }
+
+      listEl.appendChild(card);
+    });
 
     tasks.forEach((task, idx) => {
       const card = document.createElement("div");
@@ -2215,21 +3045,287 @@
     btn.textContent = pinned ? t.pinOn : t.pinOff;
   }
 
+  function setLtScheduleType(stype) {
+    ltScheduleType = ["range", "weekdays", "dates"].includes(stype) ? stype : "range";
+    document.getElementById("btn-sched-range").classList.toggle("active", ltScheduleType === "range");
+    document.getElementById("btn-sched-weekdays").classList.toggle("active", ltScheduleType === "weekdays");
+    document.getElementById("btn-sched-dates").classList.toggle("active", ltScheduleType === "dates");
+    document.getElementById("lt-range-box").style.display = ltScheduleType === "dates" ? "none" : "block";
+    document.getElementById("lt-weekday-picker").classList.toggle("show", ltScheduleType === "weekdays");
+    document.getElementById("lt-multi-cal").classList.toggle("show", ltScheduleType === "dates");
+    if (ltScheduleType === "weekdays") renderWeekdayPicker();
+    if (ltScheduleType === "dates") renderMiniMultiCal();
+  }
+
+  function renderWeekdayPicker() {
+    const t = L();
+    const wrap = document.getElementById("lt-weekday-picker");
+    wrap.innerHTML = "";
+    const order = [1, 2, 3, 4, 5, 6, 0];
+    order.forEach(w => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wk-pill" + (draftWeekdays.has(w) ? " active" : "");
+      btn.textContent = t.weekdays[w];
+      btn.onclick = () => {
+        if (draftWeekdays.has(w)) draftWeekdays.delete(w);
+        else draftWeekdays.add(w);
+        renderWeekdayPicker();
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderMiniMultiCal() {
+    const t = L();
+    const y = mcViewMonth.getFullYear();
+    const m = mcViewMonth.getMonth();
+    document.getElementById("mc-month-label").textContent = t.formatMonth(y, m + 1);
+    document.getElementById("mc-weekdays").innerHTML = t.monStart.map(w => `<span>${w}</span>`).join("");
+
+    const grid = document.getElementById("mc-grid");
+    grid.innerHTML = "";
+    const first = new Date(y, m, 1);
+    const offset = (first.getDay() + 6) % 7;
+    const start = new Date(y, m, 1 - offset);
+
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const ds = formatDate(d);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mc-day";
+      if (d.getMonth() !== m) btn.classList.add("other");
+      if (draftPickedDates.has(ds)) btn.classList.add("picked");
+      btn.textContent = String(d.getDate());
+      btn.onclick = () => {
+        if (draftPickedDates.has(ds)) draftPickedDates.delete(ds);
+        else draftPickedDates.add(ds);
+        renderMiniMultiCal();
+      };
+      grid.appendChild(btn);
+    }
+
+    const chips = document.getElementById("mc-picked-chips");
+    chips.innerHTML = "";
+    [...draftPickedDates].sort().forEach(ds => {
+      const d = parseDate(ds);
+      const chip = document.createElement("span");
+      chip.className = "draft-chip";
+      chip.style.fontSize = "10px";
+      chip.style.padding = "2px 6px";
+      chip.innerHTML = `${d.getMonth() + 1}/${d.getDate()} <button type="button">×</button>`;
+      chip.querySelector("button").onclick = () => {
+        draftPickedDates.delete(ds);
+        renderMiniMultiCal();
+      };
+      chips.appendChild(chip);
+    });
+  }
+
+  function resetAddDrawerForm() {
+    editingLtId = null;
+    document.getElementById("inp-title").value = "";
+    document.getElementById("inp-note").value = "";
+    document.getElementById("inp-lt-start").value = "";
+    document.getElementById("inp-lt-end").value = "";
+    document.getElementById("inp-url").value = "";
+    document.getElementById("inp-url-label").value = "";
+    draftLinks = [];
+    draftWeekdays = new Set([1, 3, 5]);
+    draftPickedDates = new Set();
+    mcViewMonth = parseDate(selectedDate);
+    renderDraftLinks();
+  }
+
+  function openEditLongTerm(task) {
+    editingLtId = task.id;
+    setAddMode("long_term");
+    document.getElementById("inp-title").value = task.title || "";
+    document.getElementById("inp-note").value = task.note || "";
+    document.getElementById("inp-lt-start").value = task.start_date || "";
+    document.getElementById("inp-lt-end").value = task.end_date || task.deadline || "";
+    draftLinks = Array.isArray(task.links) ? task.links.map(x => ({ ...x })) : [];
+    draftWeekdays = new Set(Array.isArray(task.weekdays) && task.weekdays.length ? task.weekdays : [1, 3, 5]);
+    draftPickedDates = new Set(Array.isArray(task.dates) ? task.dates : []);
+    mcViewMonth = draftPickedDates.size > 0 ? parseDate([...draftPickedDates].sort()[0]) : parseDate(selectedDate);
+    setLtScheduleType(task.schedule_type || "range");
+    renderDraftLinks();
+    document.getElementById("add-drawer").classList.add("open");
+    document.getElementById("inp-title").focus();
+  }
+
+  function setAddMode(mode) {
+    addTargetMode = mode === "long_term" ? "long_term" : "daily";
+    document.getElementById("btn-mode-daily").classList.toggle("active", addTargetMode === "daily");
+    document.getElementById("btn-mode-lt").classList.toggle("active", addTargetMode === "long_term");
+    document.getElementById("lt-deadline-row").classList.toggle("show", addTargetMode === "long_term");
+    if (addTargetMode === "long_term") {
+      setLtScheduleType(ltScheduleType);
+    }
+  }
+
+  function renderLongTerm() {
+    const t = L();
+    if (!Array.isArray(appData.long_term)) appData.long_term = [];
+    const items = appData.long_term;
+    const isOpen = appData.meta ? appData.meta.long_term_open !== false : true;
+    const activeItems = items.filter(x => !x.done);
+
+    document.getElementById("lt-count").textContent = `${activeItems.length}/${items.length}`;
+    document.getElementById("lt-arrow").textContent = isOpen ? "▴" : "▾";
+    const previewEl = document.getElementById("lt-preview");
+    previewEl.textContent = (!isOpen && activeItems.length > 0) ? activeItems[0].title : "";
+
+    const listEl = document.getElementById("lt-list");
+    listEl.classList.toggle("open", isOpen);
+    listEl.innerHTML = "";
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<div class="lt-empty">${t.ltEmpty}</div>`;
+      return;
+    }
+
+    const today = parseDate(todayStr());
+    items.forEach((task, idx) => {
+      const card = document.createElement("div");
+      card.className = "lt-card" + (task.done ? " done" : "");
+
+      const top = document.createElement("div");
+      top.className = "task-top";
+
+      const chk = document.createElement("div");
+      chk.className = "chk" + (task.done ? " checked" : "");
+      chk.textContent = "✓";
+      chk.onclick = async () => {
+        task.done = !task.done;
+        await persist();
+        renderAll();
+      };
+
+      const body = document.createElement("div");
+      body.className = "task-body";
+      const ttl = document.createElement("div");
+      ttl.className = "task-title";
+      ttl.style.fontSize = "12px";
+      ttl.textContent = task.title;
+      body.appendChild(ttl);
+
+      const schedSummary = formatLongTermScheduleSummary(task);
+      if (schedSummary) {
+        const sc = document.createElement("div");
+        sc.style.marginTop = "2px";
+        sc.innerHTML = `<span class="lt-sched-tag">${schedSummary}</span>`;
+        body.appendChild(sc);
+      }
+      if (task.note) {
+        const nt = document.createElement("div");
+        nt.className = "task-note";
+        nt.textContent = task.note;
+        body.appendChild(nt);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "task-actions";
+
+      const endStr = task.end_date || task.deadline || "";
+      if (endStr && !task.done) {
+        const dl = parseDate(endStr);
+        const diffDays = Math.round((dl - today) / 86400000);
+        const badge = document.createElement("span");
+        badge.className = "lt-due-badge";
+        if (diffDays < 0) {
+          badge.classList.add("overdue");
+          badge.textContent = t.dueOver(-diffDays);
+        } else if (diffDays === 0) {
+          badge.classList.add("soon");
+          badge.textContent = t.dueToday;
+        } else {
+          if (diffDays <= 3) badge.classList.add("soon");
+          badge.textContent = t.dueLeft(diffDays);
+        }
+        badge.title = endStr;
+        actions.appendChild(badge);
+      }
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "mini-act-btn";
+      editBtn.textContent = t.editBtn;
+      editBtn.onclick = () => openEditLongTerm(task);
+      actions.appendChild(editBtn);
+
+      const del = document.createElement("button");
+      del.className = "mini-act-btn del";
+      del.title = "×";
+      del.textContent = "×";
+      del.onclick = async () => {
+        appData.long_term.splice(idx, 1);
+        await persist();
+        renderAll();
+      };
+      actions.appendChild(del);
+
+      top.append(chk, body, actions);
+      card.appendChild(top);
+
+      if (task.links && task.links.length > 0) {
+        const linksRow = document.createElement("div");
+        linksRow.className = "links-row";
+        task.links.forEach(lk => {
+          const isWeb = lk.type === "url" || /^https?:\/\//i.test(lk.target || "");
+          const pill = document.createElement("button");
+          pill.className = "link-pill " + (isWeb ? "url" : "file");
+          pill.title = lk.target;
+          pill.textContent = `${isWeb ? "🌐" : "📁"} ${lk.label || lk.target}`;
+          pill.onclick = async (e) => {
+            e.stopPropagation();
+            if (window.pywebview && window.pywebview.api) {
+              const res = await window.pywebview.api.open_link(lk.target, isWeb ? "url" : "file");
+              showToast(res.message || (res.ok ? "OK" : "Error"));
+            }
+          };
+          linksRow.appendChild(pill);
+        });
+        card.appendChild(linksRow);
+      }
+
+      listEl.appendChild(card);
+    });
+  }
+
   function renderAll() {
     const meta = appData.meta || {};
     applyStaticI18n();
     applyThemeCSS(meta.glass_color || "#141826", meta.glass_opacity ?? 35, Boolean(meta.frost_blur));
     renderPill();
     renderAllEventsStrip();
+    renderLongTerm();
     renderCalendar();
     renderDayDetail();
     renderPin();
   }
 
+  let inSettingsView = false;
+
   function openSettingsDrawer(forceOpen = null) {
-    const drawer = document.getElementById("settings-drawer");
-    const open = forceOpen === null ? drawer.classList.toggle("open") : (drawer.classList.toggle("open", forceOpen), forceOpen);
-    document.getElementById("btn-settings").classList.toggle("active", open);
+    const next = forceOpen === null ? !inSettingsView : Boolean(forceOpen);
+    inSettingsView = next;
+    document.getElementById("settings-page").classList.toggle("open", next);
+    document.getElementById("main-view").classList.toggle("hidden", next);
+    document.getElementById("btn-settings").classList.toggle("active", next);
+    if (next) {
+      document.getElementById("add-drawer").classList.remove("open");
+    }
+  }
+
+  function switchSettingsPane(paneName) {
+    document.querySelectorAll("#settings-nav .snav-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.spane === paneName);
+    });
+    document.querySelectorAll(".settings-pane").forEach(p => {
+      p.classList.toggle("active", p.id === `spane-${paneName}`);
+    });
   }
 
   function openCloseModal(show) {
@@ -2282,8 +3378,7 @@
     document.getElementById("panel-wrap").style.display = expand ? "block" : "none";
     if (!expand) {
       document.getElementById("add-drawer").classList.remove("open");
-      document.getElementById("settings-drawer").classList.remove("open");
-      document.getElementById("btn-settings").classList.remove("active");
+      openSettingsDrawer(false);
       openCloseModal(false);
       showMonthGrid = false;
       postponeTaskId = null;
@@ -2414,12 +3509,20 @@
     });
 
     document.getElementById("btn-today").onclick = () => {
+      openSettingsDrawer(false);
       showMonthGrid = false;
       selectDate(todayStr());
     };
 
-    // Unified Settings drawer toggle + Appearance / Language / Startup / Close Action controls
+    // Dedicated GitHub-style full Settings page navigation
     document.getElementById("btn-settings").onclick = () => openSettingsDrawer();
+    document.getElementById("btn-settings-back").onclick = () => openSettingsDrawer(false);
+    document.querySelectorAll("#settings-nav .snav-btn").forEach(btn => {
+      btn.onclick = () => switchSettingsPane(btn.dataset.spane);
+    });
+    document.getElementById("btn-settings-open-folder").onclick = () => {
+      if (window.pywebview && window.pywebview.api) window.pywebview.api.open_data_folder();
+    };
 
     document.querySelectorAll("#color-swatches .swatch").forEach(sw => {
       sw.onclick = () => {
@@ -2550,7 +3653,39 @@
     });
 
     const drawer = document.getElementById("add-drawer");
+    document.getElementById("btn-toggle-lt").onclick = async () => {
+      appData.meta = appData.meta || {};
+      appData.meta.long_term_open = !(appData.meta.long_term_open !== false);
+      await persist();
+      renderLongTerm();
+    };
+    document.getElementById("btn-add-lt").onclick = () => {
+      resetAddDrawerForm();
+      setAddMode("long_term");
+      setLtScheduleType("range");
+      drawer.classList.add("open");
+      document.getElementById("inp-title").focus();
+    };
+    document.getElementById("btn-mode-daily").onclick = () => { editingLtId = null; setAddMode("daily"); };
+    document.getElementById("btn-mode-lt").onclick = () => setAddMode("long_term");
+    document.getElementById("btn-sched-range").onclick = () => setLtScheduleType("range");
+    document.getElementById("btn-sched-weekdays").onclick = () => setLtScheduleType("weekdays");
+    document.getElementById("btn-sched-dates").onclick = () => setLtScheduleType("dates");
+    document.getElementById("btn-mc-prev").onclick = () => {
+      mcViewMonth = new Date(mcViewMonth.getFullYear(), mcViewMonth.getMonth() - 1, 1);
+      renderMiniMultiCal();
+    };
+    document.getElementById("btn-mc-next").onclick = () => {
+      mcViewMonth = new Date(mcViewMonth.getFullYear(), mcViewMonth.getMonth() + 1, 1);
+      renderMiniMultiCal();
+    };
+
     document.getElementById("btn-open-add").onclick = () => {
+      const opening = !drawer.classList.contains("open");
+      if (opening) {
+        resetAddDrawerForm();
+        setAddMode("daily");
+      }
       drawer.classList.toggle("open");
       if (drawer.classList.contains("open")) {
         document.getElementById("inp-title").focus();
@@ -2558,8 +3693,7 @@
     };
     document.getElementById("btn-cancel-add").onclick = () => {
       drawer.classList.remove("open");
-      draftLinks = [];
-      renderDraftLinks();
+      resetAddDrawerForm();
     };
 
     document.getElementById("btn-add-url").onclick = () => {
@@ -2605,24 +3739,65 @@
         draftLinks.push({ type: isWeb ? "url" : "file", label: pendingLabel || "链接", target: pendingTarget });
       }
 
-      const day = ensureDay(selectedDate);
-      day.tasks.push({
-        id: "t-" + Date.now(),
-        title,
-        note,
-        done: false,
-        links: [...draftLinks],
-      });
+      let wasEdit = false;
+      if (addTargetMode === "long_term") {
+        if (!Array.isArray(appData.long_term)) appData.long_term = [];
+        const startDate = ltScheduleType === "dates" ? "" : (document.getElementById("inp-lt-start").value || "");
+        const endDate = ltScheduleType === "dates" ? "" : (document.getElementById("inp-lt-end").value || "");
+        if (startDate && endDate && endDate < startDate) {
+          return showToast(L().toastBadRange);
+        }
+        if (ltScheduleType === "weekdays" && draftWeekdays.size === 0) {
+          return showToast(L().toastNeedWk);
+        }
+        if (ltScheduleType === "dates" && draftPickedDates.size === 0) {
+          return showToast(L().toastNeedDates);
+        }
+        const sortedDates = [...draftPickedDates].sort();
+        const payload = {
+          id: editingLtId || ("lt-" + Date.now()),
+          title,
+          note,
+          start_date: startDate,
+          end_date: endDate,
+          deadline: endDate || (sortedDates.length ? sortedDates[sortedDates.length - 1] : ""),
+          schedule_type: ltScheduleType,
+          weekdays: ltScheduleType === "weekdays" ? [...draftWeekdays] : [],
+          dates: ltScheduleType === "dates" ? sortedDates : [],
+          done: false,
+          completed_dates: [],
+          links: [...draftLinks],
+        };
+        if (editingLtId) {
+          const existing = appData.long_term.find(x => x.id === editingLtId);
+          if (existing) {
+            payload.done = Boolean(existing.done);
+            payload.completed_dates = Array.isArray(existing.completed_dates) ? existing.completed_dates : [];
+            Object.assign(existing, payload);
+            wasEdit = true;
+          } else {
+            appData.long_term.push(payload);
+          }
+        } else {
+          appData.long_term.push(payload);
+        }
+        appData.meta = appData.meta || {};
+        appData.meta.long_term_open = true;
+      } else {
+        const day = ensureDay(selectedDate);
+        day.tasks.push({
+          id: "t-" + Date.now(),
+          title,
+          note,
+          done: false,
+          links: [...draftLinks],
+        });
+      }
       await persist();
-      document.getElementById("inp-title").value = "";
-      document.getElementById("inp-note").value = "";
-      document.getElementById("inp-url").value = "";
-      document.getElementById("inp-url-label").value = "";
-      draftLinks = [];
-      renderDraftLinks();
+      resetAddDrawerForm();
       drawer.classList.remove("open");
       renderAll();
-      showToast(L().toastSavedTo(selectedDate));
+      showToast(addTargetMode === "long_term" ? (wasEdit ? L().toastUpdatedLt : L().toastSavedLt) : L().toastSavedTo(selectedDate));
     };
 
     document.getElementById("btn-open-folder").onclick = () => {
@@ -2633,6 +3808,8 @@
       if (e.key === "Escape") {
         if (document.getElementById("close-modal").classList.contains("open")) {
           openCloseModal(false);
+        } else if (inSettingsView) {
+          openSettingsDrawer(false);
         } else if (isExpanded) {
           setExpanded(false);
         }

@@ -25,9 +25,32 @@ def build_default_schedule() -> dict[str, Any]:
             "language": "zh-CN",
             "close_action": "ask",
             "always_on_top": True,
+            "long_term_open": True,
             "panel_width": 456,
             "panel_height": 624,
         },
+        "long_term": [
+            {
+                "id": "lt-demo-1",
+                "title": "把你的跨天大目标或固定周计划钉在这里",
+                "note": "支持起止时间段、按每周几重复、月历自由多选日期，以及按天独立打卡",
+                "start_date": _iso(0),
+                "end_date": _iso(30),
+                "deadline": _iso(30),
+                "schedule_type": "weekdays",
+                "weekdays": [1, 3, 5],
+                "dates": [],
+                "completed_dates": [],
+                "done": False,
+                "links": [
+                    {
+                        "type": "url",
+                        "label": "Kairo GitHub",
+                        "target": "https://github.com/2048hhh/Kairo",
+                    }
+                ],
+            }
+        ],
         "days": {
             _iso(0): {
                 "tag": "Welcome",

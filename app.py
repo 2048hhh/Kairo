@@ -466,10 +466,12 @@ def load_data() -> dict[str, Any]:
         try:
             data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
             if isinstance(data, dict) and "days" in data:
+                data.setdefault("long_term", [])
                 meta = data.setdefault("meta", {})
                 meta["app_name"] = WINDOW_TITLE
                 meta.setdefault("version", 2)
                 meta.setdefault("pin_expanded", False)
+                meta.setdefault("long_term_open", True)
                 meta.setdefault("glass_color", DEFAULT_GLASS_COLOR)
                 meta.setdefault("glass_opacity", DEFAULT_GLASS_OPACITY)
                 meta.setdefault("frost_blur", DEFAULT_FROST_BLUR)
@@ -483,7 +485,9 @@ def load_data() -> dict[str, Any]:
         except Exception:
             pass
     data = build_default_schedule()
+    data.setdefault("long_term", [])
     meta = data.setdefault("meta", {})
+    meta.setdefault("long_term_open", True)
     meta["glass_color"] = DEFAULT_GLASS_COLOR
     meta["glass_opacity"] = DEFAULT_GLASS_OPACITY
     meta["frost_blur"] = DEFAULT_FROST_BLUR
