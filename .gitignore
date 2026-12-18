@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+*.tmp
+*.lnk
+schedule_data.json
+.webview2_cache/

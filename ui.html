@@ -1,0 +1,2645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kairo</title>
+<style>
+  :root {
+    --tint-rgb: 20, 24, 38;
+    --tint-alpha: 0.35;
+    --card-bg: rgba(255, 255, 255, 0.03);
+    --card-hover: rgba(255, 255, 255, 0.09);
+    --drawer-bg: rgba(0, 0, 0, 0.06);
+    --inset-alpha: 0.10;
+    --rim: rgba(255, 255, 255, 0.20);
+    --rim-soft: rgba(255, 255, 255, 0.10);
+    --btn-bg: rgba(255, 255, 255, 0.04);
+    --btn-hover: rgba(255, 255, 255, 0.14);
+    --text: #ffffff;
+    --muted: rgba(235, 240, 255, 0.82);
+    --accent: #9b8cff;
+    --accent-2: #6cd4ff;
+    --green: #49e6a5;
+    --amber: #ffc463;
+    --danger: #ff7c8a;
+    --tshadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    --font: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    /* Exact match to Windows 11 native DWMWCP_ROUND (8px) — zero black corner gap */
+    --win-radius: 8px;
+  }
+
+  body.light-theme {
+    --card-hover: rgba(20, 28, 48, 0.10);
+    --btn-hover: rgba(20, 28, 48, 0.14);
+    --text: #141928;
+    --muted: rgba(28, 36, 58, 0.74);
+    --tshadow: none;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent !important;
+    overflow: hidden;
+    font-family: var(--font);
+    color: var(--text);
+  }
+
+  /* ---------- Collapsed Dynamic Island Bar (100% Flush with Win11 Rounded Corners) ---------- */
+  #pill-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+  }
+
+  .pill {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--win-radius);
+    background: rgba(var(--tint-rgb), var(--tint-alpha));
+    border: 1px solid var(--rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--inset-alpha));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 11px 0 8px;
+    cursor: pointer;
+    transition: border-color 0.14s ease;
+  }
+
+  .pill:hover {
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+
+  .drag-grip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 26px;
+    color: var(--muted);
+    cursor: grab;
+    flex-shrink: 0;
+    font-size: 12px;
+    letter-spacing: -1px;
+    text-shadow: var(--tshadow);
+  }
+  .drag-grip:hover { color: var(--text); }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-2);
+    box-shadow: 0 0 8px var(--accent-2);
+    flex-shrink: 0;
+  }
+  .status-dot.done { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .status-dot.exam { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+  .pill-date {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-shadow: var(--tshadow);
+  }
+
+  .pill-sep {
+    width: 1px;
+    height: 13px;
+    background: var(--rim-soft);
+    flex-shrink: 0;
+  }
+
+  .pill-task {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: var(--tshadow);
+  }
+
+  .pill-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--btn-bg);
+    border: 1px solid var(--rim-soft);
+    color: var(--text);
+    flex-shrink: 0;
+    text-shadow: var(--tshadow);
+  }
+  .pill-badge.all-done {
+    background: rgba(73, 230, 165, 0.28);
+    border-color: rgba(73, 230, 165, 0.55);
+  }
+
+  .pill-chevron {
+    font-size: 10px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  /* ---------- Expanded Glass Panel (100% Flush with Win11 Rounded Corners) ---------- */
+  #panel-wrap {
+    display: none;
+    width: 100%;
+    height: 100%;
+  }
+
+  .panel {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--win-radius);
+    background: rgba(var(--tint-rgb), var(--tint-alpha));
+    border: 1px solid var(--rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--inset-alpha));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 13px 8px;
+    border-bottom: 1px solid var(--rim-soft);
+    gap: 6px;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex: 1;
+    cursor: grab;
+  }
+
+  .brand-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  .header-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    text-shadow: var(--tshadow);
+    white-space: nowrap;
+  }
+
+  .header-sub {
+    font-size: 11px;
+    color: var(--muted);
+    text-shadow: var(--tshadow);
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    border: 1px solid var(--rim-soft);
+    background: var(--btn-bg);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 4px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    text-shadow: var(--tshadow);
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .icon-btn:hover {
+    background: var(--btn-hover);
+    border-color: var(--rim);
+  }
+  .icon-btn.active {
+    background: rgba(155, 140, 255, 0.36);
+    border-color: rgba(190, 178, 255, 0.8);
+    color: #fff;
+  }
+  .icon-btn.close-btn:hover {
+    background: rgba(255, 107, 122, 0.35);
+    border-color: rgba(255, 150, 160, 0.7);
+    color: #fff;
+  }
+
+  /* Unified Settings Drawer (Appearance + Language + Auto-Start + Close Behavior) */
+  .settings-drawer {
+    display: none;
+    padding: 9px 13px 10px;
+    border-bottom: 1px solid var(--rim-soft);
+    background: var(--drawer-bg);
+    flex-direction: column;
+    gap: 8px;
+    max-height: min(320px, 52vh);
+    overflow-y: auto;
+  }
+  .settings-drawer.open { display: flex; }
+  .settings-drawer::-webkit-scrollbar { width: 4px; }
+  .settings-drawer::-webkit-scrollbar-thumb {
+    background: rgba(155, 140, 255, 0.42);
+    border-radius: 999px;
+  }
+
+  .settings-group-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+    text-shadow: var(--tshadow);
+    padding-top: 2px;
+  }
+
+  .settings-sep {
+    height: 1px;
+    background: var(--rim-soft);
+    margin: 2px 0;
+  }
+
+  .select-input {
+    background: var(--btn-bg);
+    border: 1px solid var(--rim-soft);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 3.5px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: var(--font);
+    outline: none;
+    cursor: pointer;
+    color-scheme: dark;
+  }
+  .select-input option {
+    background: #181d30;
+    color: #ffffff;
+  }
+  body.light-theme .select-input {
+    color-scheme: light;
+  }
+  body.light-theme .select-input option {
+    background: #f4f7ff;
+    color: #141928;
+  }
+
+  .toggle-pill {
+    border: 1px solid var(--rim-soft);
+    background: var(--btn-bg);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    text-shadow: var(--tshadow);
+    transition: all 0.14s ease;
+  }
+  .toggle-pill.on {
+    background: rgba(73, 230, 165, 0.28);
+    border-color: rgba(73, 230, 165, 0.72);
+    color: #ffffff;
+  }
+  body.light-theme .toggle-pill.on {
+    background: rgba(34, 185, 122, 0.22);
+    border-color: rgba(24, 150, 96, 0.65);
+    color: #0b4a2e;
+  }
+
+  /* First-Close Choice Modal */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(8, 12, 22, 0.68);
+    backdrop-filter: blur(8px);
+    border-radius: var(--win-radius);
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 340px;
+    background: rgba(20, 25, 42, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 14px;
+    padding: 16px 16px 13px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    color: #ffffff;
+  }
+
+  .modal-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .modal-desc {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: rgba(226, 232, 255, 0.78);
+  }
+
+  .modal-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .modal-choice-btn {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+  }
+  .modal-choice-btn:hover {
+    transform: translateY(-1px);
+  }
+  .modal-choice-btn.island {
+    background: linear-gradient(135deg, rgba(155, 140, 255, 0.36), rgba(108, 212, 255, 0.28));
+    border-color: rgba(165, 200, 255, 0.65);
+  }
+  .modal-choice-btn.island:hover {
+    background: linear-gradient(135deg, rgba(155, 140, 255, 0.52), rgba(108, 212, 255, 0.42));
+  }
+  .modal-choice-btn.exit:hover {
+    background: rgba(255, 107, 122, 0.34);
+    border-color: rgba(255, 145, 155, 0.72);
+  }
+  .modal-choice-sub {
+    font-size: 10px;
+    font-weight: 500;
+    color: rgba(235, 240, 255, 0.74);
+  }
+
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .remember-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: rgba(230, 236, 255, 0.82);
+    cursor: pointer;
+  }
+  .remember-lbl input {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .theme-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--text);
+    text-shadow: var(--tshadow);
+  }
+
+  .swatches {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.active {
+    border-color: var(--accent-2);
+    box-shadow: 0 0 0 2px rgba(108, 212, 255, 0.45);
+  }
+
+  .color-picker-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--btn-bg);
+    border: 1px solid var(--rim-soft);
+    cursor: pointer;
+  }
+  .color-picker-wrap input[type="color"] {
+    width: 16px;
+    height: 16px;
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .opacity-slider {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 5px;
+  }
+
+  /* Top All-Events Overview Strip (Mouse-Wheel Horizontal Scroll!) */
+  .all-events-wrap {
+    padding: 7px 13px 6px;
+    border-bottom: 1px solid var(--rim-soft);
+  }
+
+  .section-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-shadow: var(--tshadow);
+  }
+
+  .all-events-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 3px;
+    scroll-behavior: auto;
+  }
+  .all-events-strip::-webkit-scrollbar { height: 4px; }
+  .all-events-strip::-webkit-scrollbar-thumb {
+    background: rgba(155, 140, 255, 0.4);
+    border-radius: 999px;
+  }
+
+  .event-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--card-bg);
+    border: 1px solid var(--rim-soft);
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-shadow: var(--tshadow);
+    transition: all 0.14s ease;
+  }
+  .event-chip:hover {
+    background: var(--card-hover);
+    border-color: var(--rim);
+  }
+  .event-chip.active {
+    background: rgba(155, 140, 255, 0.42);
+    border-color: rgba(215, 206, 255, 0.85);
+    color: #fff;
+  }
+  .event-chip .mini-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-2);
+  }
+  .event-chip.exam .mini-dot { background: var(--amber); }
+  .event-chip.done .mini-dot { background: var(--green); }
+  .event-chip .mini-cnt {
+    font-size: 10px;
+    opacity: 0.78;
+  }
+
+  /* Calendar Section (Mouse-Wheel Week/Month Scroll!) */
+  .cal-section {
+    padding: 6px 13px 8px;
+    border-bottom: 1px solid var(--rim-soft);
+  }
+
+  .cal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+
+  .cal-month-btn {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 7px;
+    text-shadow: var(--tshadow);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cal-month-btn:hover { background: var(--btn-bg); }
+
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+
+  .day-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 2px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: var(--card-bg);
+    transition: all 0.14s ease;
+    text-shadow: var(--tshadow);
+  }
+  .day-cell:hover {
+    background: var(--card-hover);
+    border-color: var(--rim);
+  }
+  .day-cell.selected {
+    background: linear-gradient(145deg, rgba(155, 140, 255, 0.55), rgba(108, 212, 255, 0.38));
+    border-color: rgba(255, 255, 255, 0.68);
+    color: #fff;
+  }
+  .day-cell.today:not(.selected) {
+    border-color: rgba(108, 212, 255, 0.85);
+  }
+  .day-cell.other-month { opacity: 0.36; }
+
+  .day-wk { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .day-cell.selected .day-wk { color: #fff; }
+  .day-num { font-size: 13px; font-weight: 700; line-height: 1.1; }
+
+  .day-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    margin-top: 3px;
+    background: transparent;
+  }
+  .day-dot.has-task { background: var(--accent-2); }
+  .day-dot.exam { background: var(--amber); }
+  .day-dot.all-done { background: var(--green); }
+
+  .month-grid-wrap { display: none; margin-top: 6px; }
+  .month-grid-wrap.open { display: block; }
+  .month-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .month-grid .day-cell { padding: 4px 2px; border-radius: 8px; }
+  .month-grid .day-num { font-size: 11.5px; }
+
+  /* Day Detail Header */
+  .day-head {
+    padding: 9px 13px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .day-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+  }
+
+  .day-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(108, 212, 255, 0.25);
+    border: 1px solid rgba(108, 212, 255, 0.45);
+    color: var(--text);
+    white-space: nowrap;
+    text-shadow: var(--tshadow);
+  }
+  .day-tag.exam {
+    background: rgba(255, 196, 99, 0.30);
+    border-color: rgba(255, 210, 125, 0.55);
+  }
+  .day-tag.accent {
+    background: rgba(155, 140, 255, 0.32);
+    border-color: rgba(206, 196, 255, 0.55);
+  }
+
+  .day-title-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--font);
+    padding: 2px 6px;
+    border-radius: 7px;
+    outline: none;
+    user-select: text;
+    text-shadow: var(--tshadow);
+  }
+  .day-title-input:hover { border-color: var(--rim-soft); background: var(--btn-bg); }
+  .day-title-input:focus { border-color: var(--accent); background: rgba(0, 0, 0, 0.2); }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    text-shadow: var(--tshadow);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--rim-soft);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent), var(--green));
+    transition: width 0.22s ease;
+  }
+
+  /* Daily Tasks List (Mouse-Wheel Vertical Scroll!) */
+  .tasks-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2px 13px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tasks-scroll::-webkit-scrollbar { width: 5px; }
+  .tasks-scroll::-webkit-scrollbar-thumb {
+    background: rgba(155, 140, 255, 0.42);
+    border-radius: 999px;
+  }
+
+  .task-card {
+    background: var(--card-bg);
+    border: 1px solid var(--rim-soft);
+    border-radius: 12px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .task-card:hover {
+    background: var(--card-hover);
+    border-color: var(--rim);
+  }
+  .task-card.done { opacity: 0.62; }
+
+  .task-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .chk {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border-radius: 6px;
+    border: 1.5px solid var(--rim);
+    background: rgba(0, 0, 0, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 11px;
+    color: transparent;
+    transition: all 0.14s ease;
+  }
+  .chk:hover { border-color: var(--green); }
+  .chk.checked {
+    background: var(--green);
+    border-color: var(--green);
+    color: #062115;
+    font-weight: 800;
+  }
+
+  .task-body { flex: 1; min-width: 0; }
+
+  .task-title {
+    font-size: 12.8px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+    word-break: break-word;
+    text-shadow: var(--tshadow);
+  }
+  .task-card.done .task-title {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .task-note {
+    font-size: 11.2px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.35;
+    text-shadow: var(--tshadow);
+  }
+
+  .task-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .mini-act-btn {
+    border: 1px solid var(--rim-soft);
+    background: var(--btn-bg);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 2px 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    text-shadow: var(--tshadow);
+    transition: all 0.14s ease;
+  }
+  .mini-act-btn:hover {
+    background: rgba(255, 196, 99, 0.28);
+    border-color: rgba(255, 196, 99, 0.65);
+  }
+  .mini-act-btn.del {
+    padding: 2px 6px;
+    opacity: 0.55;
+  }
+  .task-card:hover .mini-act-btn.del { opacity: 1; }
+  .mini-act-btn.del:hover {
+    background: rgba(255, 107, 122, 0.35);
+    border-color: rgba(255, 140, 150, 0.7);
+    color: #fff;
+  }
+
+  /* Inline Postpone Picker */
+  .postpone-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 8px;
+    margin-left: 24px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--rim-soft);
+  }
+  body.light-theme .postpone-bar {
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .date-input {
+    background: var(--btn-bg);
+    border: 1px solid var(--rim-soft);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-family: var(--font);
+    outline: none;
+    color-scheme: dark;
+  }
+  body.light-theme .date-input { color-scheme: light; }
+
+  .links-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-left: 26px;
+  }
+
+  .link-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.2px;
+    font-weight: 600;
+    padding: 3.5px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-shadow: var(--tshadow);
+    transition: all 0.14s ease;
+    max-width: 100%;
+  }
+  .link-pill.url {
+    background: rgba(108, 212, 255, 0.22);
+    border-color: rgba(140, 224, 255, 0.48);
+    color: var(--text);
+  }
+  .link-pill.url:hover {
+    background: rgba(108, 212, 255, 0.38);
+    transform: translateY(-1px);
+  }
+  .link-pill.file {
+    background: rgba(155, 140, 255, 0.25);
+    border-color: rgba(200, 190, 255, 0.5);
+    color: var(--text);
+  }
+  .link-pill.file:hover {
+    background: rgba(155, 140, 255, 0.42);
+    transform: translateY(-1px);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 24px 16px;
+    color: var(--muted);
+    font-size: 12.2px;
+    border: 1px dashed var(--rim-soft);
+    background: var(--card-bg);
+    border-radius: 12px;
+    line-height: 1.7;
+    text-shadow: var(--tshadow);
+  }
+
+  /* Add Task Drawer */
+  .add-drawer {
+    display: none;
+    padding: 9px 13px;
+    border-top: 1px solid var(--rim-soft);
+    background: var(--drawer-bg);
+    flex-direction: column;
+    gap: 6px;
+  }
+  .add-drawer.open { display: flex; }
+
+  .field {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.24);
+    border: 1px solid var(--rim-soft);
+    border-radius: 9px;
+    padding: 6px 9px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: var(--font);
+    outline: none;
+    user-select: text;
+  }
+  body.light-theme .field { background: rgba(255, 255, 255, 0.72); }
+  .field:focus { border-color: var(--accent); }
+  .field::placeholder { color: var(--muted); }
+
+  .row-2 { display: flex; gap: 6px; }
+
+  .draft-links { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .draft-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(155, 140, 255, 0.34);
+    border: 1px solid var(--rim-soft);
+    color: var(--text);
+  }
+  .draft-chip button {
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    cursor: pointer;
+    padding: 0;
+    font-size: 12px;
+  }
+
+  .footer {
+    padding: 8px 18px 10px 13px;
+    border-top: 1px solid var(--rim-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Browser-like 8-direction invisible resize handles (expanded panel only) */
+  .rh {
+    position: absolute;
+    z-index: 45;
+  }
+  .rh.n  { top: 0; left: 10px; right: 10px; height: 5px; cursor: ns-resize; }
+  .rh.s  { bottom: 0; left: 10px; right: 10px; height: 5px; cursor: ns-resize; }
+  .rh.w  { left: 0; top: 10px; bottom: 10px; width: 5px; cursor: ew-resize; }
+  .rh.e  { right: 0; top: 10px; bottom: 10px; width: 5px; cursor: ew-resize; }
+  .rh.nw { top: 0; left: 0; width: 12px; height: 12px; cursor: nwse-resize; z-index: 46; }
+  .rh.ne { top: 0; right: 0; width: 12px; height: 12px; cursor: nesw-resize; z-index: 46; }
+  .rh.sw { bottom: 0; left: 0; width: 12px; height: 12px; cursor: nesw-resize; z-index: 46; }
+  .rh.se {
+    bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; z-index: 46;
+  }
+  .rh.se::after {
+    content: "";
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--rim);
+    border-bottom: 1.5px solid var(--rim);
+    border-bottom-right-radius: 2px;
+    opacity: 0.45;
+    transition: opacity 0.14s ease;
+  }
+  .rh.se:hover::after { opacity: 0.95; }
+
+  @media (max-width: 415px) {
+    .header-sub { display: none; }
+  }
+
+  .primary-btn {
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: linear-gradient(135deg, rgba(155, 140, 255, 0.8), rgba(108, 212, 255, 0.72));
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--font);
+    padding: 5.5px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    transition: opacity 0.14s ease;
+  }
+  .primary-btn:hover { opacity: 0.92; }
+
+  .toast {
+    position: absolute;
+    bottom: 52px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: rgba(14, 18, 32, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    font-size: 11.5px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.clickable { pointer-events: auto; cursor: pointer; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+  <!-- Collapsed Dynamic Island Glass Bar -->
+  <div id="pill-wrap">
+    <div class="pill" id="pill" title="点击展开今日日程与链接 · 拖动左侧圆点可移动">
+      <div class="drag-grip" id="pill-drag" title="拖动调整位置（限制在桌面范围内）">⋮⋮</div>
+      <span class="status-dot" id="pill-dot"></span>
+      <span class="pill-date" id="pill-date">今天</span>
+      <span class="pill-sep"></span>
+      <span class="pill-task" id="pill-task">加载日程中...</span>
+      <span class="pill-badge" id="pill-badge">0/0</span>
+      <span class="pill-chevron">▾</span>
+    </div>
+  </div>
+
+  <!-- Expanded Calendar & Quick-Link Panel -->
+  <div id="panel-wrap">
+    <div class="panel">
+      <div class="header">
+        <div class="header-left" id="panel-drag" title="拖动移动（限桌面内）· 双击回到顶部居中">
+          <img class="brand-icon" src="kairo_icon.png" alt="Kairo" />
+          <span class="header-title" id="header-title">Kairo</span>
+          <span class="header-sub" id="header-today-sub"></span>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="btn-today" title="跳回今天">今天</button>
+          <button class="icon-btn" id="btn-settings" title="外观、语言、开机自启与关闭行为">⚙️ 设置</button>
+          <button class="icon-btn" id="btn-pin" title="开启后点击窗口外不自动收起">📌</button>
+          <button class="icon-btn" id="btn-collapse" title="收起成灵动岛 (Esc)">收起</button>
+          <button class="icon-btn close-btn" id="btn-close" title="关闭窗口">×</button>
+        </div>
+      </div>
+
+      <!-- Unified Settings Drawer (Appearance + Language + Startup + Close Behavior) -->
+      <div class="settings-drawer" id="settings-drawer">
+        <div class="settings-group-title" id="lbl-sec-appearance">🎨 外观</div>
+        <div class="theme-row">
+          <span id="lbl-glass-color">玻璃颜色</span>
+          <div class="swatches" id="color-swatches">
+            <button class="swatch" data-color="#141826" style="background:#141826" title="星夜黑"></button>
+            <button class="swatch" data-color="#251a42" style="background:#251a42" title="深空紫"></button>
+            <button class="swatch" data-color="#102840" style="background:#102840" title="冰川蓝"></button>
+            <button class="swatch" data-color="#122d24" style="background:#122d24" title="森雾绿"></button>
+            <button class="swatch" data-color="#381b30" style="background:#381b30" title="樱雾粉"></button>
+            <button class="swatch" data-color="#eef3ff" style="background:#eef3ff" title="清透白"></button>
+            <label class="color-picker-wrap" title="自由选色">
+              <input type="color" id="custom-color-input" value="#141826" />
+              <span id="lbl-custom-color">自选</span>
+            </label>
+          </div>
+        </div>
+        <div class="theme-row">
+          <span id="lbl-opacity">不透明度</span>
+          <input class="opacity-slider" id="opacity-slider" type="range" min="0" max="100" step="1" value="35" />
+          <span id="opacity-val" style="min-width:38px;text-align:right;font-weight:700">35%</span>
+        </div>
+        <div class="theme-row">
+          <span id="lbl-frost">磨砂模糊</span>
+          <button class="icon-btn" id="btn-frost" title="关闭=纯净 0%-100% 顺滑线性玻璃；开启=叠加 Win11 系统磨砂">关 · 纯净顺滑</button>
+        </div>
+
+        <div class="settings-sep"></div>
+        <div class="settings-group-title" id="lbl-sec-general">⚙️ 通用</div>
+        <div class="theme-row">
+          <span id="lbl-language">界面语言</span>
+          <select class="select-input" id="lang-select">
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+          </select>
+        </div>
+        <div class="theme-row">
+          <span id="lbl-autostart">开机自启动</span>
+          <button class="toggle-pill" id="btn-autostart">已关闭</button>
+        </div>
+        <div class="theme-row">
+          <span id="lbl-always-on-top">始终显示在最上层</span>
+          <button class="toggle-pill on" id="btn-always-on-top">已开启</button>
+        </div>
+        <div class="theme-row">
+          <span id="lbl-close-action">关闭窗口后</span>
+          <select class="select-input" id="close-action-select">
+            <option value="ask">每次询问</option>
+            <option value="collapse">回到灵动岛</option>
+            <option value="exit">关闭程序</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Top All-Events Overview Strip (Mouse Wheel Scrolls Horizontally!) -->
+      <div class="all-events-wrap">
+        <div class="section-hint">
+          <span id="lbl-all-events">📌 全部日程总览</span>
+          <span id="lbl-scroll-horiz">滚轮左右滑动</span>
+        </div>
+        <div class="all-events-strip" id="all-events-strip"></div>
+      </div>
+
+      <!-- Calendar Section (Mouse Wheel Scrolls Week / Month!) -->
+      <div class="cal-section" id="cal-section">
+        <div class="cal-bar">
+          <button class="cal-month-btn" id="btn-toggle-month">
+            <span id="cal-month-label">2026年12月</span>
+            <span id="cal-month-arrow" style="font-size:10px;color:var(--muted)">▾ 展开月历</span>
+          </button>
+          <div class="cal-nav">
+            <span id="lbl-scroll-day" style="font-size:10px;color:var(--muted);margin-right:4px">滚轮逐日切换</span>
+            <button class="icon-btn" id="btn-prev" title="上一周 / 上一月">‹</button>
+            <button class="icon-btn" id="btn-next" title="下一周 / 下一月">›</button>
+          </div>
+        </div>
+        <div class="week-strip" id="week-strip"></div>
+        <div class="month-grid-wrap" id="month-grid-wrap">
+          <div class="month-weekdays" id="month-weekdays">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div class="month-grid" id="month-grid"></div>
+        </div>
+      </div>
+
+      <div class="day-head">
+        <div class="day-head-row">
+          <span class="day-tag" id="day-tag">安排</span>
+          <input class="day-title-input" id="day-title-input" placeholder="点击编辑当天主题..." />
+        </div>
+        <div class="progress-row">
+          <span id="progress-text">0 / 0 完成</span>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Daily Tasks List (Mouse Wheel Scrolls Vertically!) -->
+      <div class="tasks-scroll" id="tasks-list"></div>
+
+      <!-- Inline Add Task + URL/Local-File Attachment Drawer -->
+      <div class="add-drawer" id="add-drawer">
+        <input class="field" id="inp-title" placeholder="任务内容（例如：阅读项目文档并整理笔记）" />
+        <input class="field" id="inp-note" placeholder="可选备注（例如：重点看异常处理）" />
+        <div class="row-2">
+          <input class="field" id="inp-url-label" placeholder="链接名称（可选）" style="flex:0.85" />
+          <input class="field" id="inp-url" placeholder="粘贴网址 https://... 或本地路径" style="flex:1.6" />
+          <button class="icon-btn" id="btn-add-url">+ 加链接</button>
+        </div>
+        <div class="row-2">
+          <button class="icon-btn" id="btn-pick-file" style="flex:1;justify-content:center">📄 选择本地文件</button>
+          <button class="icon-btn" id="btn-pick-folder" style="flex:1;justify-content:center">📁 选择本地文件夹</button>
+        </div>
+        <div class="draft-links" id="draft-links"></div>
+        <div class="row-2" style="justify-content:flex-end">
+          <button class="icon-btn" id="btn-cancel-add">取消</button>
+          <button class="primary-btn" id="btn-save-task">保存任务</button>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="icon-btn" id="btn-open-folder" title="打开程序与数据目录">📂 数据目录</button>
+        <button class="primary-btn" id="btn-open-add">+ 新增日程 / 链接</button>
+      </div>
+
+      <!-- First-Close Choice Modal -->
+      <div class="modal-backdrop" id="close-modal">
+        <div class="modal-card">
+          <div class="modal-title" id="modal-close-title">关闭窗口后要做什么？</div>
+          <div class="modal-desc" id="modal-close-desc">首次关闭请选择默认行为，之后可随时在「⚙️ 设置」里修改。</div>
+          <div class="modal-choices">
+            <button class="modal-choice-btn island" id="btn-choice-collapse">
+              <span id="lbl-choice-collapse">🏝️ 回到灵动岛</span>
+              <span class="modal-choice-sub" id="lbl-choice-collapse-sub">收起到顶部不退后台</span>
+            </button>
+            <button class="modal-choice-btn exit" id="btn-choice-exit">
+              <span id="lbl-choice-exit">⏻ 关闭程序</span>
+              <span class="modal-choice-sub" id="lbl-choice-exit-sub">彻底退出 Kairo</span>
+            </button>
+          </div>
+          <div class="modal-foot">
+            <label class="remember-lbl">
+              <input type="checkbox" id="chk-remember-close" checked />
+              <span id="lbl-remember-close">记住我的选择</span>
+            </label>
+            <button class="icon-btn" id="btn-choice-cancel">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+
+      <!-- 8-direction resize handles -->
+      <div class="rh n"  data-resize="n"></div>
+      <div class="rh s"  data-resize="s"></div>
+      <div class="rh w"  data-resize="w"></div>
+      <div class="rh e"  data-resize="e"></div>
+      <div class="rh nw" data-resize="nw"></div>
+      <div class="rh ne" data-resize="ne"></div>
+      <div class="rh sw" data-resize="sw"></div>
+      <div class="rh se" data-resize="se" title="拖动调整窗口大小"></div>
+    </div>
+  </div>
+
+<script>
+  const I18N = {
+    "zh-CN": {
+      appName: "Kairo",
+      weekdays: ["日", "一", "二", "三", "四", "五", "六"],
+      monStart: ["一", "二", "三", "四", "五", "六", "日"],
+      wkPrefix: "周",
+      today: "今天",
+      settings: "⚙️ 设置",
+      pinOn: "📌 已锁",
+      pinOff: "📌",
+      collapse: "收起",
+      secAppearance: "🎨 外观",
+      secGeneral: "⚙️ 通用",
+      glassColor: "玻璃颜色",
+      customColor: "自选",
+      opacity: "不透明度",
+      frost: "磨砂模糊",
+      frostOn: "开 · Win11 磨砂",
+      frostOff: "关 · 纯净顺滑",
+      language: "界面语言",
+      autoStart: "开机自启动",
+      alwaysOnTop: "始终显示在最上层",
+      on: "已开启",
+      off: "已关闭",
+      closeAction: "关闭窗口后",
+      caAsk: "每次询问",
+      caCollapse: "回到灵动岛",
+      caExit: "关闭程序",
+      allEvents: "📌 全部日程总览",
+      scrollHoriz: "滚轮左右滑动",
+      expandMonth: "▾ 展开月历",
+      collapseMonth: "▴ 收起月历",
+      scrollDay: "滚轮逐日切换",
+      doneProgress: (d, t) => `${d} / ${t} 完成`,
+      emptyAll: "暂无日程，点下方新增",
+      emptyDay: (dn) => `${dn} 还没有安排 ✨<br/>点下方 <b>+ 新增日程 / 链接</b>，或滚轮切换上面全部日程`,
+      dayPlaceholder: (dn) => `${dn} · 点击写个主题...`,
+      pillFree: "空闲",
+      pillNoTask: "今日暂无安排 · 点击添加",
+      pillAllDone: "今日任务已全部完成！",
+      pillNext: (m, d, label) => `下项 ${m}/${d} · ${label}`,
+      postpone: "推迟",
+      plusDay: (n) => `+${n}天`,
+      confirm: "确定",
+      cancel: "取消",
+      saveTask: "保存任务",
+      addLink: "+ 加链接",
+      pickFile: "📄 选择本地文件",
+      pickFolder: "📁 选择本地文件夹",
+      dataFolder: "📂 数据目录",
+      addBtn: "+ 新增日程 / 链接",
+      phTitle: "任务内容（例如：阅读项目文档并整理笔记）",
+      phNote: "可选备注（例如：重点看异常处理）",
+      phUrlLabel: "链接名称（可选）",
+      phUrl: "粘贴网址 https://... 或本地路径",
+      modalTitle: "关闭窗口后要做什么？",
+      modalDesc: "首次关闭请选择默认行为，之后可随时在「⚙️ 设置」里修改。",
+      choiceCollapse: "🏝️ 回到灵动岛",
+      choiceCollapseSub: "收起到顶部不退后台",
+      choiceExit: "⏻ 关闭程序",
+      choiceExitSub: "彻底退出 Kairo",
+      rememberChoice: "记住我的选择",
+      toastPinOn: "已锁定展开，点外部不会收起",
+      toastPinOff: "已恢复失焦自动收起",
+      toastFrostOn: "已开启 Win11 系统磨砂",
+      toastFrostOff: "已切回纯净顺滑线性玻璃",
+      toastAutoOn: "已开启开机自启动",
+      toastAutoOff: "已关闭开机自启动",
+      toastAutoErr: "开机自启设置失败",
+      toastTopOn: "已开启始终置顶",
+      toastTopOff: "已关闭始终置顶，可被其他窗口覆盖",
+      toastSavedTo: (ds) => `已保存到 ${ds}`,
+      toastPostponed: (ds) => `已推迟到 ${ds}（点我跳转）`,
+      toastDiffDate: "请选择一个不同的目标日期",
+      toastNeedTitle: "任务内容不能为空",
+      toastNeedUrl: "先粘贴一个网址或本地路径",
+      toastLang: "界面语言已切换",
+      toastCloseAction: "已更新关闭窗口行为",
+      formatMonth: (y, m) => `${y}年${m}月`,
+      formatNiceDate: (m, d, w) => `${m}月${d}日 周${w}`,
+      formatPillDate: (m, d, w) => `${m}/${d} 周${w}`,
+    },
+    "zh-TW": {
+      appName: "Kairo",
+      weekdays: ["日", "一", "二", "三", "四", "五", "六"],
+      monStart: ["一", "二", "三", "四", "五", "六", "日"],
+      wkPrefix: "週",
+      today: "今天",
+      settings: "⚙️ 設定",
+      pinOn: "📌 已鎖定",
+      pinOff: "📌",
+      collapse: "收合",
+      secAppearance: "🎨 外觀",
+      secGeneral: "⚙️ 一般",
+      glassColor: "玻璃顏色",
+      customColor: "自選",
+      opacity: "不透明度",
+      frost: "磨砂模糊",
+      frostOn: "開 · Win11 磨砂",
+      frostOff: "關 · 純淨滑順",
+      language: "介面語言",
+      autoStart: "開機自動啟動",
+      alwaysOnTop: "始終顯示在最上層",
+      on: "已開啟",
+      off: "已關閉",
+      closeAction: "關閉視窗後",
+      caAsk: "每次詢問",
+      caCollapse: "回到靈動島",
+      caExit: "結束程式",
+      allEvents: "📌 全部日程總覽",
+      scrollHoriz: "滾輪左右滑動",
+      expandMonth: "▾ 展開月曆",
+      collapseMonth: "▴ 收合月曆",
+      scrollDay: "滾輪逐日切換",
+      doneProgress: (d, t) => `${d} / ${t} 完成`,
+      emptyAll: "尚無日程，點下方新增",
+      emptyDay: (dn) => `${dn} 還沒有安排 ✨<br/>點下方 <b>+ 新增日程 / 連結</b>，或滾輪切換上方全部日程`,
+      dayPlaceholder: (dn) => `${dn} · 點擊輸入主題...`,
+      pillFree: "空閒",
+      pillNoTask: "今日尚無安排 · 點擊新增",
+      pillAllDone: "今日任務已全部完成！",
+      pillNext: (m, d, label) => `下項 ${m}/${d} · ${label}`,
+      postpone: "順延",
+      plusDay: (n) => `+${n}天`,
+      confirm: "確定",
+      cancel: "取消",
+      saveTask: "儲存任務",
+      addLink: "+ 加連結",
+      pickFile: "📄 選擇本機檔案",
+      pickFolder: "📁 選擇本機資料夾",
+      dataFolder: "📂 資料目錄",
+      addBtn: "+ 新增日程 / 連結",
+      phTitle: "任務內容（例如：閱讀專案文件並整理筆記）",
+      phNote: "選填備註",
+      phUrlLabel: "連結名稱（選填）",
+      phUrl: "貼上網址 https://... 或本機路徑",
+      modalTitle: "關閉視窗後要做什麼？",
+      modalDesc: "首次關閉請選擇預設行為，之後可隨時在「⚙️ 設定」中修改。",
+      choiceCollapse: "🏝️ 回到靈動島",
+      choiceCollapseSub: "收合到頂部不退出",
+      choiceExit: "⏻ 結束程式",
+      choiceExitSub: "徹底關閉 Kairo",
+      rememberChoice: "記住我的選擇",
+      toastPinOn: "已鎖定展開，點外部不會收合",
+      toastPinOff: "已恢復失焦自動收合",
+      toastFrostOn: "已開啟 Win11 系統磨砂",
+      toastFrostOff: "已切回純淨滑順線性玻璃",
+      toastAutoOn: "已開啟開機自動啟動",
+      toastAutoOff: "已關閉開機自動啟動",
+      toastAutoErr: "開機自啟設定失敗",
+      toastTopOn: "已開啟始終置頂",
+      toastTopOff: "已關閉始終置頂，可被其他視窗覆蓋",
+      toastSavedTo: (ds) => `已儲存至 ${ds}`,
+      toastPostponed: (ds) => `已順延至 ${ds}（點我跳轉）`,
+      toastDiffDate: "請選擇不同的目標日期",
+      toastNeedTitle: "任務內容不可為空",
+      toastNeedUrl: "請先貼上網址或本機路徑",
+      toastLang: "介面語言已切換",
+      toastCloseAction: "已更新關閉視窗行為",
+      formatMonth: (y, m) => `${y}年${m}月`,
+      formatNiceDate: (m, d, w) => `${m}月${d}日 週${w}`,
+      formatPillDate: (m, d, w) => `${m}/${d} 週${w}`,
+    },
+    "en": {
+      appName: "Kairo",
+      weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      monStart: ["M", "T", "W", "T", "F", "S", "S"],
+      wkPrefix: "",
+      today: "Today",
+      settings: "⚙️ Settings",
+      pinOn: "📌 Pinned",
+      pinOff: "📌",
+      collapse: "Hide",
+      secAppearance: "🎨 Appearance",
+      secGeneral: "⚙️ General",
+      glassColor: "Glass Color",
+      customColor: "Custom",
+      opacity: "Opacity",
+      frost: "Frost Blur",
+      frostOn: "On · Win11 Acrylic",
+      frostOff: "Off · Smooth Glass",
+      language: "Language",
+      autoStart: "Launch at Startup",
+      alwaysOnTop: "Always on Top",
+      on: "Enabled",
+      off: "Disabled",
+      closeAction: "On Window Close",
+      caAsk: "Ask every time",
+      caCollapse: "Return to Island",
+      caExit: "Exit App",
+      allEvents: "📌 All Events",
+      scrollHoriz: "Wheel to scroll",
+      expandMonth: "▾ Month",
+      collapseMonth: "▴ Week",
+      scrollDay: "Wheel by day",
+      doneProgress: (d, t) => `${d} / ${t} done`,
+      emptyAll: "No events yet — add one below",
+      emptyDay: (dn) => `Nothing scheduled for ${dn} ✨<br/>Click <b>+ Add Task / Link</b> below or scroll dates above`,
+      dayPlaceholder: (dn) => `${dn} · Click to add title...`,
+      pillFree: "Free",
+      pillNoTask: "No tasks today · Click to add",
+      pillAllDone: "All tasks done for today!",
+      pillNext: (m, d, label) => `Next ${m}/${d} · ${label}`,
+      postpone: "Move",
+      plusDay: (n) => `+${n}d`,
+      confirm: "OK",
+      cancel: "Cancel",
+      saveTask: "Save Task",
+      addLink: "+ Link",
+      pickFile: "📄 Pick File",
+      pickFolder: "📁 Pick Folder",
+      dataFolder: "📂 Data",
+      addBtn: "+ Add Task / Link",
+      phTitle: "Task title (e.g. Review project docs)",
+      phNote: "Optional note",
+      phUrlLabel: "Label (optional)",
+      phUrl: "Paste https://... or local path",
+      modalTitle: "When closing this window:",
+      modalDesc: "Choose your default action. You can change this anytime in Settings.",
+      choiceCollapse: "🏝️ Return to Island",
+      choiceCollapseSub: "Collapse to top pill",
+      choiceExit: "⏻ Exit Program",
+      choiceExitSub: "Quit app completely",
+      rememberChoice: "Remember my choice",
+      toastPinOn: "Panel pinned open",
+      toastPinOff: "Auto-collapse restored",
+      toastFrostOn: "Win11 Acrylic blur enabled",
+      toastFrostOff: "Switched to smooth linear glass",
+      toastAutoOn: "Launch at startup enabled",
+      toastAutoOff: "Launch at startup disabled",
+      toastAutoErr: "Failed to update startup setting",
+      toastTopOn: "Always on top enabled",
+      toastTopOff: "Always on top disabled",
+      toastSavedTo: (ds) => `Saved to ${ds}`,
+      toastPostponed: (ds) => `Moved to ${ds} (click to view)`,
+      toastDiffDate: "Pick a different date",
+      toastNeedTitle: "Task title cannot be empty",
+      toastNeedUrl: "Paste a URL or local path first",
+      toastLang: "Language updated",
+      toastCloseAction: "Close action updated",
+      formatMonth: (y, m) => `${y}-${String(m).padStart(2, "0")}`,
+      formatNiceDate: (m, d, w) => `${m}/${d} ${w}`,
+      formatPillDate: (m, d, w) => `${m}/${d} ${w}`,
+    },
+    "ja": {
+      appName: "Kairo",
+      weekdays: ["日", "月", "火", "水", "木", "金", "土"],
+      monStart: ["月", "火", "水", "木", "金", "土", "日"],
+      wkPrefix: "",
+      today: "今日",
+      settings: "⚙️ 設定",
+      pinOn: "📌 固定中",
+      pinOff: "📌",
+      collapse: "収納",
+      secAppearance: "🎨 外観",
+      secGeneral: "⚙️ 一般",
+      glassColor: "ガラス色",
+      customColor: "自由",
+      opacity: "不透明度",
+      frost: "すりガラス",
+      frostOn: "オン · Win11 ぼかし",
+      frostOff: "オフ · 滑らかガラス",
+      language: "表示言語",
+      autoStart: "起動時に自動実行",
+      alwaysOnTop: "常に最前面に表示",
+      on: "オン",
+      off: "オフ",
+      closeAction: "閉じるボタン動作",
+      caAsk: "毎回確認する",
+      caCollapse: "アイランドに戻る",
+      caExit: "アプリを終了",
+      allEvents: "📌 全スケジュール",
+      scrollHoriz: "ホイールで横移動",
+      expandMonth: "▾ 月表示",
+      collapseMonth: "▴ 週表示",
+      scrollDay: "ホイールで日移動",
+      doneProgress: (d, t) => `${d} / ${t} 完了`,
+      emptyAll: "予定がありません",
+      emptyDay: (dn) => `${dn} の予定はまだありません ✨<br/>下の <b>+ 予定・リンク追加</b> から登録できます`,
+      dayPlaceholder: (dn) => `${dn} · タイトルを入力...`,
+      pillFree: "空き",
+      pillNoTask: "今日の予定なし · クリックで追加",
+      pillAllDone: "今日のタスクをすべて完了！",
+      pillNext: (m, d, label) => `次 ${m}/${d} · ${label}`,
+      postpone: "延期",
+      plusDay: (n) => `+${n}日`,
+      confirm: "決定",
+      cancel: "キャンセル",
+      saveTask: "保存",
+      addLink: "+ 追加",
+      pickFile: "📄 ファイル選択",
+      pickFolder: "📁 フォルダ選択",
+      dataFolder: "📂 データ",
+      addBtn: "+ 予定・リンク追加",
+      phTitle: "タスク名（例：ドキュメントを確認）",
+      phNote: "メモ（任意）",
+      phUrlLabel: "リンク名（任意）",
+      phUrl: "URL https://... またはローカルパス",
+      modalTitle: "ウィンドウを閉じるときの動作",
+      modalDesc: "初回設定です。あとから「⚙️ 設定」でいつでも変更できます。",
+      choiceCollapse: "🏝️ アイランドに戻る",
+      choiceCollapseSub: "上部のバーに収納する",
+      choiceExit: "⏻ アプリを終了",
+      choiceExitSub: "完全に終了する",
+      rememberChoice: "この選択を記憶する",
+      toastPinOn: "パネル展開を固定しました",
+      toastPinOff: "自動収納に戻しました",
+      toastFrostOn: "Win11 すりガラスをオンにしました",
+      toastFrostOff: "滑らかな透明ガラスに戻しました",
+      toastAutoOn: "自動起動をオンにしました",
+      toastAutoOff: "自動起動をオフにしました",
+      toastAutoErr: "自動起動の設定に失敗しました",
+      toastTopOn: "常に最前面表示をオンにしました",
+      toastTopOff: "常に最前面表示をオフにしました",
+      toastSavedTo: (ds) => `${ds} に保存しました`,
+      toastPostponed: (ds) => `${ds} へ延期（クリックで移動）`,
+      toastDiffDate: "別の日付を選んでください",
+      toastNeedTitle: "タスク名を入力してください",
+      toastNeedUrl: "URLまたはパスを入力してください",
+      toastLang: "言語を切り替えました",
+      toastCloseAction: "閉じる動作を更新しました",
+      formatMonth: (y, m) => `${y}年${m}月`,
+      formatNiceDate: (m, d, w) => `${m}月${d}日(${w})`,
+      formatPillDate: (m, d, w) => `${m}/${d}(${w})`,
+    },
+    "ko": {
+      appName: "Kairo",
+      weekdays: ["일", "월", "화", "수", "목", "금", "토"],
+      monStart: ["월", "화", "수", "목", "금", "토", "일"],
+      wkPrefix: "",
+      today: "오늘",
+      settings: "⚙️ 설정",
+      pinOn: "📌 고정됨",
+      pinOff: "📌",
+      collapse: "접기",
+      secAppearance: "🎨 외관",
+      secGeneral: "⚙️ 일반",
+      glassColor: "유리 색상",
+      customColor: "선택",
+      opacity: "불투명도",
+      frost: "흐림 효과",
+      frostOn: "켜짐 · Win11 흐림",
+      frostOff: "꺼짐 · 매끄러운 유리",
+      language: "언어",
+      autoStart: "시작 시 자동 실행",
+      alwaysOnTop: "항상 위에 표시",
+      on: "켜짐",
+      off: "꺼짐",
+      closeAction: "창 닫기 동작",
+      caAsk: "매번 묻기",
+      caCollapse: "아일랜드로 돌아가기",
+      caExit: "프로그램 종료",
+      allEvents: "📌 전체 일정",
+      scrollHoriz: "휠로 가로 이동",
+      expandMonth: "▾ 월간",
+      collapseMonth: "▴ 주간",
+      scrollDay: "휠로 일별 이동",
+      doneProgress: (d, t) => `${d} / ${t} 완료`,
+      emptyAll: "등록된 일정이 없습니다",
+      emptyDay: (dn) => `${dn} 일정이 없습니다 ✨<br/>아래 <b>+ 일정 / 링크 추가</b>를 눌러 등록하세요`,
+      dayPlaceholder: (dn) => `${dn} · 제목 입력...`,
+      pillFree: "여유",
+      pillNoTask: "오늘 일정 없음 · 클릭해서 추가",
+      pillAllDone: "오늘 할 일을 모두 완료했어요!",
+      pillNext: (m, d, label) => `다음 ${m}/${d} · ${label}`,
+      postpone: "미루기",
+      plusDay: (n) => `+${n}일`,
+      confirm: "확인",
+      cancel: "취소",
+      saveTask: "저장",
+      addLink: "+ 추가",
+      pickFile: "📄 파일 선택",
+      pickFolder: "📁 폴더 선택",
+      dataFolder: "📂 데이터",
+      addBtn: "+ 일정 / 링크 추가",
+      phTitle: "할 일 내용",
+      phNote: "메모 (선택)",
+      phUrlLabel: "링크 이름 (선택)",
+      phUrl: "https://... 또는 로컬 경로 붙여넣기",
+      modalTitle: "창을 닫을 때 어떻게 할까요?",
+      modalDesc: "처음 닫기 설정입니다. 언제든지「⚙️ 설정」에서 바꿀 수 있어요.",
+      choiceCollapse: "🏝️ 아일랜드로 돌아가기",
+      choiceCollapseSub: "상단 바로 접어두기",
+      choiceExit: "⏻ 프로그램 종료",
+      choiceExitSub: "앱을 완전히 종료",
+      rememberChoice: "내 선택 기억하기",
+      toastPinOn: "패널 펼침이 고정되었습니다",
+      toastPinOff: "자동 접기로 복원되었습니다",
+      toastFrostOn: "Win11 흐림 효과가 켜졌습니다",
+      toastFrostOff: "매끄러운 선형 유리로 전환했습니다",
+      toastAutoOn: "자동 실행이 켜졌습니다",
+      toastAutoOff: "자동 실행이 꺼졌습니다",
+      toastAutoErr: "자동 실행 설정에 실패했습니다",
+      toastTopOn: "항상 위 표시가 켜졌습니다",
+      toastTopOff: "항상 위 표시가 꺼졌습니다",
+      toastSavedTo: (ds) => `${ds}에 저장되었습니다`,
+      toastPostponed: (ds) => `${ds}로 미뤘습니다 (클릭해 이동)`,
+      toastDiffDate: "다른 날짜를 선택하세요",
+      toastNeedTitle: "할 일 내용을 입력하세요",
+      toastNeedUrl: "URL 또는 로컬 경로를 입력하세요",
+      toastLang: "언어가 변경되었습니다",
+      toastCloseAction: "닫기 동작이 저장되었습니다",
+      formatMonth: (y, m) => `${y}년 ${m}월`,
+      formatNiceDate: (m, d, w) => `${m}월 ${d}일 (${w})`,
+      formatPillDate: (m, d, w) => `${m}/${d}(${w})`,
+    },
+  };
+
+  let appData = {
+    meta: {
+      pin_expanded: false,
+      glass_color: "#141826",
+      glass_opacity: 35,
+      frost_blur: false,
+      language: "zh-CN",
+      auto_start: false,
+      always_on_top: true,
+      close_action: "ask",
+    },
+    days: {},
+  };
+
+  function L() {
+    const lang = (appData.meta && appData.meta.language) || "zh-CN";
+    return I18N[lang] || I18N["zh-CN"];
+  }
+
+  function applyStaticI18n() {
+    const t = L();
+    document.documentElement.lang = (appData.meta && appData.meta.language) || "zh-CN";
+    document.getElementById("header-title").textContent = t.appName;
+    document.getElementById("btn-today").textContent = t.today;
+    document.getElementById("btn-settings").textContent = t.settings;
+    document.getElementById("btn-collapse").textContent = t.collapse;
+
+    document.getElementById("lbl-sec-appearance").textContent = t.secAppearance;
+    document.getElementById("lbl-sec-general").textContent = t.secGeneral;
+    document.getElementById("lbl-glass-color").textContent = t.glassColor;
+    document.getElementById("lbl-custom-color").textContent = t.customColor;
+    document.getElementById("lbl-opacity").textContent = t.opacity;
+    document.getElementById("lbl-frost").textContent = t.frost;
+    document.getElementById("lbl-language").textContent = t.language;
+    document.getElementById("lbl-autostart").textContent = t.autoStart;
+    document.getElementById("lbl-always-on-top").textContent = t.alwaysOnTop;
+    document.getElementById("lbl-close-action").textContent = t.closeAction;
+
+    document.getElementById("lbl-all-events").textContent = t.allEvents;
+    document.getElementById("lbl-scroll-horiz").textContent = t.scrollHoriz;
+    document.getElementById("lbl-scroll-day").textContent = t.scrollDay;
+
+    const mw = document.getElementById("month-weekdays");
+    mw.innerHTML = t.monStart.map(w => `<span>${w}</span>`).join("");
+
+    document.getElementById("inp-title").placeholder = t.phTitle;
+    document.getElementById("inp-note").placeholder = t.phNote;
+    document.getElementById("inp-url-label").placeholder = t.phUrlLabel;
+    document.getElementById("inp-url").placeholder = t.phUrl;
+    document.getElementById("btn-add-url").textContent = t.addLink;
+    document.getElementById("btn-pick-file").textContent = t.pickFile;
+    document.getElementById("btn-pick-folder").textContent = t.pickFolder;
+    document.getElementById("btn-cancel-add").textContent = t.cancel;
+    document.getElementById("btn-save-task").textContent = t.saveTask;
+    document.getElementById("btn-open-folder").textContent = t.dataFolder;
+    document.getElementById("btn-open-add").textContent = t.addBtn;
+
+    const caSel = document.getElementById("close-action-select");
+    caSel.options[0].textContent = t.caAsk;
+    caSel.options[1].textContent = t.caCollapse;
+    caSel.options[2].textContent = t.caExit;
+    caSel.value = (appData.meta && appData.meta.close_action) || "ask";
+
+    document.getElementById("lang-select").value = (appData.meta && appData.meta.language) || "zh-CN";
+
+    const autoOn = Boolean(appData.meta && appData.meta.auto_start);
+    const autoBtn = document.getElementById("btn-autostart");
+    autoBtn.classList.toggle("on", autoOn);
+    autoBtn.textContent = autoOn ? t.on : t.off;
+
+    const topOn = appData.meta ? appData.meta.always_on_top !== false : true;
+    const topBtn = document.getElementById("btn-always-on-top");
+    topBtn.classList.toggle("on", topOn);
+    topBtn.textContent = topOn ? t.on : t.off;
+
+    document.getElementById("modal-close-title").textContent = t.modalTitle;
+    document.getElementById("modal-close-desc").textContent = t.modalDesc;
+    document.getElementById("lbl-choice-collapse").textContent = t.choiceCollapse;
+    document.getElementById("lbl-choice-collapse-sub").textContent = t.choiceCollapseSub;
+    document.getElementById("lbl-choice-exit").textContent = t.choiceExit;
+    document.getElementById("lbl-choice-exit-sub").textContent = t.choiceExitSub;
+    document.getElementById("lbl-remember-close").textContent = t.rememberChoice;
+    document.getElementById("btn-choice-cancel").textContent = t.cancel;
+  }
+  let isExpanded = false;
+  let showMonthGrid = false;
+  let selectedDate = formatDate(new Date());
+  let viewMonth = new Date(selectedDate + "T00:00:00");
+  let draftLinks = [];
+  let postponeTaskId = null;
+  let toastTimer = null;
+  let toastClickAction = null;
+  let calWheelLock = 0;
+
+  function formatDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseDate(str) {
+    const [y, m, d] = str.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function addDays(dateStr, delta) {
+    const d = parseDate(dateStr);
+    d.setDate(d.getDate() + delta);
+    return formatDate(d);
+  }
+
+  function todayStr() { return formatDate(new Date()); }
+
+  function showToast(msg, onClick = null) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    toastClickAction = onClick;
+    el.classList.toggle("clickable", Boolean(onClick));
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+      toastClickAction = null;
+    }, onClick ? 3400 : 2200);
+  }
+
+  function hexToRgb(hex) {
+    const s = (hex || "#141826").replace("#", "");
+    const r = parseInt(s.slice(0, 2), 16) || 20;
+    const g = parseInt(s.slice(2, 4), 16) || 24;
+    const b = parseInt(s.slice(4, 6), 16) || 38;
+    return [r, g, b];
+  }
+
+  function applyThemeCSS(hexColor, opacityPct, frostBlur = false) {
+    const pct = Math.max(0, Math.min(100, Number(opacityPct)));
+    const a = pct / 100; // Strict linear 0.000 -> 1.000: ZERO jump at 0%<->1%, ZERO hue shift!
+    const [r, g, b] = hexToRgb(hexColor);
+    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    const isLight = luma > 165 && pct >= 55;
+    document.body.classList.toggle("light-theme", isLight);
+
+    // Every surface alpha scales strictly linearly with `a` so 0%->1% is seamless and dragging
+    // opacity NEVER mixes extra milky white / dark grey into the chosen color.
+    const cardAlpha = isLight ? a * 0.32 : a * 0.07;
+    const cardHoverAlpha = isLight ? a * 0.45 : Math.min(0.18, 0.04 + a * 0.12);
+    const drawerAlpha = isLight ? a * 0.24 : a * 0.14;
+    const btnAlpha = isLight ? a * 0.09 : a * 0.08;
+    const rimAlpha = 0.14 + a * 0.16;
+    const rimSoftAlpha = isLight ? a * 0.14 : 0.05 + a * 0.10;
+    const insetAlpha = a * 0.26;
+
+    const root = document.documentElement.style;
+    root.setProperty("--tint-rgb", `${r}, ${g}, ${b}`);
+    root.setProperty("--tint-alpha", a.toFixed(3));
+    root.setProperty("--card-bg", isLight ? `rgba(255, 255, 255, ${cardAlpha.toFixed(3)})` : `rgba(255, 255, 255, ${cardAlpha.toFixed(3)})`);
+    root.setProperty("--card-hover", isLight ? `rgba(20, 28, 48, ${cardHoverAlpha.toFixed(3)})` : `rgba(255, 255, 255, ${cardHoverAlpha.toFixed(3)})`);
+    root.setProperty("--drawer-bg", isLight ? `rgba(255, 255, 255, ${drawerAlpha.toFixed(3)})` : `rgba(0, 0, 0, ${drawerAlpha.toFixed(3)})`);
+    root.setProperty("--btn-bg", isLight ? `rgba(20, 28, 48, ${btnAlpha.toFixed(3)})` : `rgba(255, 255, 255, ${btnAlpha.toFixed(3)})`);
+    root.setProperty("--rim", isLight ? `rgba(20, 28, 48, ${(0.12 + a * 0.16).toFixed(3)})` : `rgba(255, 255, 255, ${rimAlpha.toFixed(3)})`);
+    root.setProperty("--rim-soft", isLight ? `rgba(20, 28, 48, ${rimSoftAlpha.toFixed(3)})` : `rgba(255, 255, 255, ${rimSoftAlpha.toFixed(3)})`);
+    root.setProperty("--inset-alpha", insetAlpha.toFixed(3));
+
+    document.getElementById("opacity-slider").value = String(pct);
+    document.getElementById("opacity-val").textContent = `${pct}%`;
+    document.getElementById("custom-color-input").value = hexColor;
+    document.querySelectorAll("#color-swatches .swatch").forEach(sw => {
+      sw.classList.toggle("active", sw.dataset.color.toLowerCase() === hexColor.toLowerCase());
+    });
+    const frostBtn = document.getElementById("btn-frost");
+    if (frostBtn) {
+      const t = L();
+      frostBtn.classList.toggle("active", Boolean(frostBlur));
+      frostBtn.textContent = frostBlur ? t.frostOn : t.frostOff;
+    }
+  }
+
+  function getDayInfo(dateStr) { return appData.days[dateStr] || null; }
+
+  function ensureDay(dateStr) {
+    if (!appData.days[dateStr]) {
+      appData.days[dateStr] = { tag: "自定义", tag_type: "normal", title: "", tasks: [] };
+    }
+    return appData.days[dateStr];
+  }
+
+  async function persist() {
+    if (window.pywebview && window.pywebview.api) {
+      await window.pywebview.api.save_all(appData);
+    }
+  }
+
+  function renderPill() {
+    const t = L();
+    const tStr = todayStr();
+    const d = parseDate(tStr);
+    const info = getDayInfo(tStr);
+    const tasks = info ? info.tasks : [];
+    const doneCount = tasks.filter(x => x.done).length;
+    const total = tasks.length;
+
+    document.getElementById("pill-date").textContent =
+      t.formatPillDate(d.getMonth() + 1, d.getDate(), t.weekdays[d.getDay()]);
+
+    const dot = document.getElementById("pill-dot");
+    dot.className = "status-dot";
+    const badge = document.getElementById("pill-badge");
+    badge.className = "pill-badge";
+
+    const nextPending = tasks.find(x => !x.done);
+    if (total === 0) {
+      const upcoming = Object.keys(appData.days).filter(k => k > tStr && (appData.days[k].tasks || []).length > 0).sort()[0];
+      if (upcoming) {
+        const ud = parseDate(upcoming);
+        const uInfo = appData.days[upcoming];
+        document.getElementById("pill-task").textContent =
+          t.pillNext(ud.getMonth() + 1, ud.getDate(), uInfo.tag || uInfo.title);
+      } else {
+        document.getElementById("pill-task").textContent = t.pillNoTask;
+      }
+      badge.textContent = t.pillFree;
+    } else if (doneCount === total) {
+      dot.classList.add("done");
+      badge.classList.add("all-done");
+      badge.textContent = `${doneCount}/${total}`;
+      document.getElementById("pill-task").textContent = t.pillAllDone;
+    } else {
+      if (info && info.tag_type === "exam") dot.classList.add("exam");
+      badge.textContent = `${doneCount}/${total}`;
+      document.getElementById("pill-task").textContent = nextPending ? nextPending.title : (info.title || t.appName);
+    }
+  }
+
+  function renderAllEventsStrip() {
+    const t = L();
+    const strip = document.getElementById("all-events-strip");
+    const prevScroll = strip.scrollLeft;
+    strip.innerHTML = "";
+    const keys = Object.keys(appData.days)
+      .filter(k => (appData.days[k].tasks || []).length > 0)
+      .sort();
+
+    if (keys.length === 0) {
+      strip.innerHTML = `<span style="font-size:11px;color:var(--muted)">${t.emptyAll}</span>`;
+      return;
+    }
+
+    keys.forEach(ds => {
+      const info = appData.days[ds];
+      const tasks = info.tasks || [];
+      const done = tasks.filter(t => t.done).length;
+      const allDone = done === tasks.length;
+      const d = parseDate(ds);
+      const shortDate = `${d.getMonth() + 1}/${d.getDate()}`;
+      const label = info.tag || (tasks[0] ? tasks[0].title.slice(0, 8) : "日程");
+
+      const btn = document.createElement("button");
+      btn.className = "event-chip";
+      if (ds === selectedDate) btn.classList.add("active");
+      if (allDone) btn.classList.add("done");
+      else if (info.tag_type === "exam") btn.classList.add("exam");
+
+      btn.title = `${ds} · ${info.title || tasks[0].title}`;
+      btn.innerHTML = `<span class="mini-dot"></span><span>${shortDate} ${label}</span><span class="mini-cnt">${done}/${tasks.length}</span>`;
+      btn.onclick = () => {
+        showMonthGrid = false;
+        selectDate(ds);
+      };
+      strip.appendChild(btn);
+    });
+
+    strip.scrollLeft = prevScroll;
+  }
+
+  function dayDotClass(dateStr) {
+    const info = getDayInfo(dateStr);
+    if (!info || !info.tasks || info.tasks.length === 0) return "";
+    if (info.tasks.every(t => t.done)) return "all-done";
+    if (info.tag_type === "exam") return "exam";
+    return "has-task";
+  }
+
+  function renderCalendar() {
+    const t = L();
+    const sel = parseDate(selectedDate);
+    const tStr = todayStr();
+    const tDate = parseDate(tStr);
+    document.getElementById("header-today-sub").textContent =
+      t.formatNiceDate(tDate.getMonth() + 1, tDate.getDate(), t.weekdays[tDate.getDay()]);
+
+    const labelDate = showMonthGrid ? viewMonth : sel;
+    document.getElementById("cal-month-label").textContent =
+      t.formatMonth(labelDate.getFullYear(), labelDate.getMonth() + 1);
+    document.getElementById("cal-month-arrow").textContent =
+      showMonthGrid ? t.collapseMonth : t.expandMonth;
+
+    const weekStrip = document.getElementById("week-strip");
+    weekStrip.style.display = showMonthGrid ? "none" : "grid";
+    weekStrip.innerHTML = "";
+    const dow = (sel.getDay() + 6) % 7;
+    const monday = new Date(sel);
+    monday.setDate(sel.getDate() - dow);
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      const ds = formatDate(d);
+      const cell = document.createElement("div");
+      cell.className = "day-cell";
+      if (ds === selectedDate) cell.classList.add("selected");
+      if (ds === tStr) cell.classList.add("today");
+      const dotCls = dayDotClass(ds);
+      cell.innerHTML = `
+        <span class="day-wk">${t.wkPrefix}${t.weekdays[d.getDay()]}</span>
+        <span class="day-num">${d.getDate()}</span>
+        <span class="day-dot ${dotCls}"></span>
+      `;
+      cell.onclick = () => selectDate(ds);
+      weekStrip.appendChild(cell);
+    }
+
+    const monthWrap = document.getElementById("month-grid-wrap");
+    monthWrap.classList.toggle("open", showMonthGrid);
+    if (showMonthGrid) {
+      const grid = document.getElementById("month-grid");
+      grid.innerHTML = "";
+      const y = viewMonth.getFullYear();
+      const m = viewMonth.getMonth();
+      const firstDay = new Date(y, m, 1);
+      const offset = (firstDay.getDay() + 6) % 7;
+      const start = new Date(y, m, 1 - offset);
+
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        const ds = formatDate(d);
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+        if (d.getMonth() !== m) cell.classList.add("other-month");
+        if (ds === selectedDate) cell.classList.add("selected");
+        if (ds === tStr) cell.classList.add("today");
+        const dotCls = dayDotClass(ds);
+        cell.innerHTML = `
+          <span class="day-num">${d.getDate()}</span>
+          <span class="day-dot ${dotCls}"></span>
+        `;
+        cell.onclick = () => {
+          selectDate(ds);
+          showMonthGrid = false;
+          renderAll();
+        };
+        grid.appendChild(cell);
+      }
+    }
+  }
+
+  async function postponeTask(taskIdx, targetDate) {
+    const t = L();
+    if (!targetDate || targetDate === selectedDate) {
+      return showToast(t.toastDiffDate);
+    }
+    const srcDay = getDayInfo(selectedDate);
+    if (!srcDay || !srcDay.tasks[taskIdx]) return;
+    const [moved] = srcDay.tasks.splice(taskIdx, 1);
+    const dstDay = ensureDay(targetDate);
+    dstDay.tasks.push(moved);
+    postponeTaskId = null;
+    await persist();
+    renderAll();
+    showToast(t.toastPostponed(targetDate), () => selectDate(targetDate));
+  }
+
+  function renderDayDetail() {
+    const t = L();
+    const info = getDayInfo(selectedDate);
+    const d = parseDate(selectedDate);
+    const dateNice = t.formatNiceDate(d.getMonth() + 1, d.getDate(), t.weekdays[d.getDay()]);
+
+    const tagEl = document.getElementById("day-tag");
+    tagEl.textContent = info && info.tag ? info.tag : dateNice;
+    tagEl.className = "day-tag" + (info && info.tag_type ? ` ${info.tag_type}` : "");
+
+    const titleInp = document.getElementById("day-title-input");
+    titleInp.value = info && info.title ? info.title : "";
+    titleInp.placeholder = t.dayPlaceholder(dateNice);
+
+    const tasks = info ? info.tasks : [];
+    const done = tasks.filter(x => x.done).length;
+    const total = tasks.length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("progress-text").textContent = t.doneProgress(done, total);
+    document.getElementById("progress-fill").style.width = `${pct}%`;
+
+    const listEl = document.getElementById("tasks-list");
+    listEl.innerHTML = "";
+    if (total === 0) {
+      listEl.innerHTML = `<div class="empty-state">${t.emptyDay(dateNice)}</div>`;
+      return;
+    }
+
+    tasks.forEach((task, idx) => {
+      const card = document.createElement("div");
+      card.className = "task-card" + (task.done ? " done" : "");
+
+      const top = document.createElement("div");
+      top.className = "task-top";
+
+      const chk = document.createElement("div");
+      chk.className = "chk" + (task.done ? " checked" : "");
+      chk.textContent = "✓";
+      chk.onclick = async () => {
+        task.done = !task.done;
+        await persist();
+        renderAll();
+      };
+
+      const body = document.createElement("div");
+      body.className = "task-body";
+      const ttl = document.createElement("div");
+      ttl.className = "task-title";
+      ttl.textContent = task.title;
+      body.appendChild(ttl);
+      if (task.note) {
+        const nt = document.createElement("div");
+        nt.className = "task-note";
+        nt.textContent = task.note;
+        body.appendChild(nt);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "task-actions";
+
+      const postponeBtn = document.createElement("button");
+      postponeBtn.className = "mini-act-btn";
+      postponeBtn.title = t.postpone;
+      postponeBtn.textContent = t.postpone;
+      postponeBtn.onclick = () => {
+        postponeTaskId = postponeTaskId === task.id ? null : task.id;
+        renderDayDetail();
+      };
+
+      const del = document.createElement("button");
+      del.className = "mini-act-btn del";
+      del.title = "×";
+      del.textContent = "×";
+      del.onclick = async () => {
+        info.tasks.splice(idx, 1);
+        if (postponeTaskId === task.id) postponeTaskId = null;
+        await persist();
+        renderAll();
+      };
+
+      actions.append(postponeBtn, del);
+      top.append(chk, body, actions);
+      card.appendChild(top);
+
+      // Inline postpone bar when active
+      if (postponeTaskId === task.id) {
+        const pbar = document.createElement("div");
+        pbar.className = "postpone-bar";
+
+        const quickOpts = [
+          { label: t.plusDay(1), delta: 1 },
+          { label: t.plusDay(2), delta: 2 },
+          { label: t.plusDay(7), delta: 7 },
+        ];
+        quickOpts.forEach(opt => {
+          const qb = document.createElement("button");
+          qb.className = "mini-act-btn";
+          qb.textContent = opt.label;
+          qb.onclick = () => postponeTask(idx, addDays(selectedDate, opt.delta));
+          pbar.appendChild(qb);
+        });
+
+        const dateInp = document.createElement("input");
+        dateInp.type = "date";
+        dateInp.className = "date-input";
+        dateInp.value = addDays(selectedDate, 1);
+
+        const confirmBtn = document.createElement("button");
+        confirmBtn.className = "primary-btn";
+        confirmBtn.style.padding = "3px 9px";
+        confirmBtn.style.fontSize = "11px";
+        confirmBtn.textContent = t.confirm;
+        confirmBtn.onclick = () => postponeTask(idx, dateInp.value);
+
+        pbar.append(dateInp, confirmBtn);
+        card.appendChild(pbar);
+      }
+
+      if (task.links && task.links.length > 0) {
+        const linksRow = document.createElement("div");
+        linksRow.className = "links-row";
+        task.links.forEach(lk => {
+          const isWeb = lk.type === "url" || /^https?:\/\//i.test(lk.target || "");
+          const pill = document.createElement("button");
+          pill.className = "link-pill " + (isWeb ? "url" : "file");
+          pill.title = lk.target;
+          pill.textContent = `${isWeb ? "🌐" : "📁"} ${lk.label || lk.target}`;
+          pill.onclick = async (e) => {
+            e.stopPropagation();
+            if (window.pywebview && window.pywebview.api) {
+              const res = await window.pywebview.api.open_link(lk.target, isWeb ? "url" : "file");
+              showToast(res.message || (res.ok ? "已打开" : "打开失败"));
+            }
+          };
+          linksRow.appendChild(pill);
+        });
+        card.appendChild(linksRow);
+      }
+
+      listEl.appendChild(card);
+    });
+  }
+
+  function renderPin() {
+    const t = L();
+    const pinned = Boolean(appData.meta && appData.meta.pin_expanded);
+    const btn = document.getElementById("btn-pin");
+    btn.classList.toggle("active", pinned);
+    btn.textContent = pinned ? t.pinOn : t.pinOff;
+  }
+
+  function renderAll() {
+    const meta = appData.meta || {};
+    applyStaticI18n();
+    applyThemeCSS(meta.glass_color || "#141826", meta.glass_opacity ?? 35, Boolean(meta.frost_blur));
+    renderPill();
+    renderAllEventsStrip();
+    renderCalendar();
+    renderDayDetail();
+    renderPin();
+  }
+
+  function openSettingsDrawer(forceOpen = null) {
+    const drawer = document.getElementById("settings-drawer");
+    const open = forceOpen === null ? drawer.classList.toggle("open") : (drawer.classList.toggle("open", forceOpen), forceOpen);
+    document.getElementById("btn-settings").classList.toggle("active", open);
+  }
+
+  function openCloseModal(show) {
+    document.getElementById("close-modal").classList.toggle("open", show);
+  }
+
+  async function saveSettingPatch(patch) {
+    appData.meta = appData.meta || {};
+    Object.assign(appData.meta, patch);
+    if (window.pywebview && window.pywebview.api && window.pywebview.api.update_settings) {
+      const res = await window.pywebview.api.update_settings(patch);
+      if (res) {
+        if (typeof res.auto_start === "boolean") appData.meta.auto_start = res.auto_start;
+        if (typeof res.always_on_top === "boolean") appData.meta.always_on_top = res.always_on_top;
+        if (res.language) appData.meta.language = res.language;
+        if (res.close_action) appData.meta.close_action = res.close_action;
+      }
+      renderAll();
+      return res;
+    }
+    renderAll();
+    return { ok: true };
+  }
+
+  function handleWindowCloseClick() {
+    const action = (appData.meta && appData.meta.close_action) || "ask";
+    if (action === "exit") {
+      if (window.pywebview && window.pywebview.api) window.pywebview.api.close_app();
+    } else if (action === "collapse") {
+      setExpanded(false);
+    } else {
+      openCloseModal(true);
+    }
+  }
+
+  function selectDate(ds) {
+    selectedDate = ds;
+    viewMonth = parseDate(ds);
+    postponeTaskId = null;
+    renderAll();
+  }
+
+  async function setExpanded(expand) {
+    if (isExpanded === expand) return;
+    isExpanded = expand;
+    if (window.pywebview && window.pywebview.api) {
+      await window.pywebview.api.set_expanded(expand);
+    }
+    document.getElementById("pill-wrap").style.display = expand ? "none" : "flex";
+    document.getElementById("panel-wrap").style.display = expand ? "block" : "none";
+    if (!expand) {
+      document.getElementById("add-drawer").classList.remove("open");
+      document.getElementById("settings-drawer").classList.remove("open");
+      document.getElementById("btn-settings").classList.remove("active");
+      openCloseModal(false);
+      showMonthGrid = false;
+      postponeTaskId = null;
+    }
+    renderAll();
+  }
+
+  window.__islandAutoCollapse = () => {
+    if (isExpanded) setExpanded(false);
+  };
+  window.__islandSetExpanded = (v) => setExpanded(Boolean(v));
+  window.__islandToggleExpanded = () => setExpanded(!isExpanded);
+  window.__islandOpenSettings = async () => {
+    await setExpanded(true);
+    openSettingsDrawer(true);
+  };
+
+  function renderDraftLinks() {
+    const wrap = document.getElementById("draft-links");
+    wrap.innerHTML = "";
+    draftLinks.forEach((lk, i) => {
+      const chip = document.createElement("span");
+      chip.className = "draft-chip";
+      chip.innerHTML = `${lk.type === "url" ? "🌐" : "📁"} ${lk.label} <button title="移除">×</button>`;
+      chip.querySelector("button").onclick = () => {
+        draftLinks.splice(i, 1);
+        renderDraftLinks();
+      };
+      wrap.appendChild(chip);
+    });
+  }
+
+  async function updateAppearance(hexColor, opacityPct, persistNow = true, frostBlur = null) {
+    appData.meta = appData.meta || {};
+    appData.meta.glass_color = hexColor;
+    appData.meta.glass_opacity = opacityPct;
+    if (frostBlur !== null) {
+      appData.meta.frost_blur = Boolean(frostBlur);
+    }
+    const curFrost = Boolean(appData.meta.frost_blur);
+    applyThemeCSS(hexColor, opacityPct, curFrost);
+    if (window.pywebview && window.pywebview.api) {
+      await window.pywebview.api.set_appearance(hexColor, opacityPct, persistNow, curFrost);
+    }
+  }
+
+  function bindEvents() {
+    document.getElementById("toast").addEventListener("click", () => {
+      if (toastClickAction) {
+        const fn = toastClickAction;
+        toastClickAction = null;
+        fn();
+      }
+    });
+
+    document.getElementById("pill").addEventListener("click", (e) => {
+      if (e.target.closest("#pill-drag")) return;
+      setExpanded(true);
+    });
+
+    // Desktop-clamped native drag (pill grip & expanded panel header)
+    document.getElementById("pill-drag").addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.start_window_action) {
+        window.pywebview.api.start_window_action("move");
+      }
+    });
+
+    document.getElementById("panel-drag").addEventListener("mousedown", (e) => {
+      if (e.button !== 0 || e.detail >= 2) return;
+      e.preventDefault();
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.start_window_action) {
+        window.pywebview.api.start_window_action("move");
+      }
+    });
+
+    // Browser-like 8-direction resize handles on expanded panel
+    document.querySelectorAll(".rh[data-resize]").forEach(el => {
+      el.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const dir = el.dataset.resize;
+        if (window.pywebview && window.pywebview.api && window.pywebview.api.start_window_action) {
+          window.pywebview.api.start_window_action(dir);
+        }
+      });
+    });
+
+    document.getElementById("btn-collapse").onclick = () => setExpanded(false);
+    document.getElementById("btn-close").onclick = () => handleWindowCloseClick();
+
+    // First-Close Choice Modal Actions
+    document.getElementById("btn-choice-collapse").onclick = async () => {
+      const remember = document.getElementById("chk-remember-close").checked;
+      openCloseModal(false);
+      if (remember) {
+        await saveSettingPatch({ close_action: "collapse" });
+      }
+      await setExpanded(false);
+    };
+    document.getElementById("btn-choice-exit").onclick = async () => {
+      const remember = document.getElementById("chk-remember-close").checked;
+      openCloseModal(false);
+      if (remember) {
+        await saveSettingPatch({ close_action: "exit" });
+      }
+      if (window.pywebview && window.pywebview.api) window.pywebview.api.close_app();
+    };
+    document.getElementById("btn-choice-cancel").onclick = () => openCloseModal(false);
+
+    document.getElementById("panel-drag").addEventListener("dblclick", () => {
+      if (window.pywebview && window.pywebview.api) window.pywebview.api.snap_top_center();
+    });
+
+    document.getElementById("btn-today").onclick = () => {
+      showMonthGrid = false;
+      selectDate(todayStr());
+    };
+
+    // Unified Settings drawer toggle + Appearance / Language / Startup / Close Action controls
+    document.getElementById("btn-settings").onclick = () => openSettingsDrawer();
+
+    document.querySelectorAll("#color-swatches .swatch").forEach(sw => {
+      sw.onclick = () => {
+        const op = Number(document.getElementById("opacity-slider").value);
+        updateAppearance(sw.dataset.color, op, true);
+      };
+    });
+
+    document.getElementById("custom-color-input").addEventListener("input", (e) => {
+      const op = Number(document.getElementById("opacity-slider").value);
+      appData.meta = appData.meta || {};
+      appData.meta.glass_color = e.target.value;
+      applyThemeCSS(e.target.value, op, Boolean(appData.meta.frost_blur));
+    });
+    document.getElementById("custom-color-input").addEventListener("change", (e) => {
+      const op = Number(document.getElementById("opacity-slider").value);
+      updateAppearance(e.target.value, op, true);
+    });
+
+    document.getElementById("opacity-slider").addEventListener("input", (e) => {
+      const color = (appData.meta && appData.meta.glass_color) || "#141826";
+      const val = Number(e.target.value);
+      appData.meta = appData.meta || {};
+      appData.meta.glass_opacity = val;
+      applyThemeCSS(color, val, Boolean(appData.meta.frost_blur));
+    });
+    document.getElementById("opacity-slider").addEventListener("change", (e) => {
+      const color = (appData.meta && appData.meta.glass_color) || "#141826";
+      updateAppearance(color, Number(e.target.value), true);
+    });
+
+    document.getElementById("btn-frost").onclick = () => {
+      const color = (appData.meta && appData.meta.glass_color) || "#141826";
+      const op = Number(document.getElementById("opacity-slider").value);
+      const nextFrost = !(appData.meta && appData.meta.frost_blur);
+      updateAppearance(color, op, true, nextFrost);
+      const t = L();
+      showToast(nextFrost ? t.toastFrostOn : t.toastFrostOff);
+    };
+
+    document.getElementById("lang-select").addEventListener("change", async (e) => {
+      await saveSettingPatch({ language: e.target.value });
+      showToast(L().toastLang);
+    });
+
+    document.getElementById("btn-autostart").onclick = async () => {
+      const next = !(appData.meta && appData.meta.auto_start);
+      const res = await saveSettingPatch({ auto_start: next });
+      const t = L();
+      if (res && !res.ok) {
+        showToast(t.toastAutoErr);
+      } else {
+        showToast(appData.meta.auto_start ? t.toastAutoOn : t.toastAutoOff);
+      }
+    };
+
+    document.getElementById("btn-always-on-top").onclick = async () => {
+      const cur = appData.meta ? appData.meta.always_on_top !== false : true;
+      const next = !cur;
+      await saveSettingPatch({ always_on_top: next });
+      const t = L();
+      showToast(appData.meta.always_on_top ? t.toastTopOn : t.toastTopOff);
+    };
+
+    document.getElementById("close-action-select").addEventListener("change", async (e) => {
+      await saveSettingPatch({ close_action: e.target.value });
+      showToast(L().toastCloseAction);
+    });
+
+    document.getElementById("btn-pin").onclick = async () => {
+      appData.meta = appData.meta || {};
+      appData.meta.pin_expanded = !appData.meta.pin_expanded;
+      await persist();
+      renderPin();
+      const t = L();
+      showToast(appData.meta.pin_expanded ? t.toastPinOn : t.toastPinOff);
+    };
+
+    // Mouse-wheel horizontal scroll on Top All-Events Overview Strip
+    const strip = document.getElementById("all-events-strip");
+    strip.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+        e.preventDefault();
+        strip.scrollLeft += e.deltaY * 1.15;
+      }
+    }, { passive: false });
+
+    // Mouse-wheel day-by-day scroll on Calendar Section (both week strip & full month view!)
+    const calSection = document.getElementById("cal-section");
+    calSection.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const now = Date.now();
+      if (now - calWheelLock < 65) return;
+      calWheelLock = now;
+      const dir = e.deltaY > 0 ? 1 : -1;
+      selectDate(addDays(selectedDate, dir));
+    }, { passive: false });
+
+    document.getElementById("btn-toggle-month").onclick = () => {
+      showMonthGrid = !showMonthGrid;
+      renderCalendar();
+    };
+
+    document.getElementById("btn-prev").onclick = () => {
+      if (showMonthGrid) {
+        viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1);
+        renderCalendar();
+      } else {
+        selectDate(addDays(selectedDate, -7));
+      }
+    };
+
+    document.getElementById("btn-next").onclick = () => {
+      if (showMonthGrid) {
+        viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1);
+        renderCalendar();
+      } else {
+        selectDate(addDays(selectedDate, 7));
+      }
+    };
+
+    document.getElementById("day-title-input").addEventListener("change", async (e) => {
+      const val = e.target.value.trim();
+      const day = ensureDay(selectedDate);
+      day.title = val;
+      await persist();
+      renderPill();
+    });
+
+    const drawer = document.getElementById("add-drawer");
+    document.getElementById("btn-open-add").onclick = () => {
+      drawer.classList.toggle("open");
+      if (drawer.classList.contains("open")) {
+        document.getElementById("inp-title").focus();
+      }
+    };
+    document.getElementById("btn-cancel-add").onclick = () => {
+      drawer.classList.remove("open");
+      draftLinks = [];
+      renderDraftLinks();
+    };
+
+    document.getElementById("btn-add-url").onclick = () => {
+      const target = document.getElementById("inp-url").value.trim();
+      if (!target) return showToast(L().toastNeedUrl);
+      const isWeb = /^https?:\/\//i.test(target);
+      let label = document.getElementById("inp-url-label").value.trim();
+      if (!label) {
+        if (isWeb) {
+          try { label = new URL(target).hostname.replace(/^www\./, ""); } catch { label = "网页链接"; }
+        } else {
+          label = target.split(/[\\/]/).filter(Boolean).pop() || "本地文件";
+        }
+      }
+      draftLinks.push({ type: isWeb ? "url" : "file", label, target });
+      document.getElementById("inp-url").value = "";
+      document.getElementById("inp-url-label").value = "";
+      renderDraftLinks();
+    };
+
+    async function pickLocal(mode) {
+      if (!window.pywebview || !window.pywebview.api) return;
+      const res = await window.pywebview.api.pick_local_path(mode);
+      if (res && res.ok && res.path) {
+        const customLabel = document.getElementById("inp-url-label").value.trim();
+        draftLinks.push({ type: "file", label: customLabel || res.label, target: res.path });
+        document.getElementById("inp-url-label").value = "";
+        renderDraftLinks();
+      }
+    }
+    document.getElementById("btn-pick-file").onclick = () => pickLocal("file");
+    document.getElementById("btn-pick-folder").onclick = () => pickLocal("folder");
+
+    document.getElementById("btn-save-task").onclick = async () => {
+      const title = document.getElementById("inp-title").value.trim();
+      if (!title) return showToast(L().toastNeedTitle);
+      const note = document.getElementById("inp-note").value.trim();
+      const pendingTarget = document.getElementById("inp-url").value.trim();
+      if (pendingTarget) {
+        const isWeb = /^https?:\/\//i.test(pendingTarget);
+        const pendingLabel = document.getElementById("inp-url-label").value.trim() ||
+          (isWeb ? pendingTarget.replace(/^https?:\/\//i, "").split("/")[0] : pendingTarget.split(/[\\/]/).filter(Boolean).pop());
+        draftLinks.push({ type: isWeb ? "url" : "file", label: pendingLabel || "链接", target: pendingTarget });
+      }
+
+      const day = ensureDay(selectedDate);
+      day.tasks.push({
+        id: "t-" + Date.now(),
+        title,
+        note,
+        done: false,
+        links: [...draftLinks],
+      });
+      await persist();
+      document.getElementById("inp-title").value = "";
+      document.getElementById("inp-note").value = "";
+      document.getElementById("inp-url").value = "";
+      document.getElementById("inp-url-label").value = "";
+      draftLinks = [];
+      renderDraftLinks();
+      drawer.classList.remove("open");
+      renderAll();
+      showToast(L().toastSavedTo(selectedDate));
+    };
+
+    document.getElementById("btn-open-folder").onclick = () => {
+      if (window.pywebview && window.pywebview.api) window.pywebview.api.open_data_folder();
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (document.getElementById("close-modal").classList.contains("open")) {
+          openCloseModal(false);
+        } else if (isExpanded) {
+          setExpanded(false);
+        }
+      }
+    });
+  }
+
+  async function init() {
+    bindEvents();
+    if (window.pywebview && window.pywebview.api) {
+      appData = await window.pywebview.api.get_data();
+    }
+    renderAll();
+  }
+
+  window.addEventListener("pywebviewready", init);
+  setTimeout(() => {
+    if (!window.pywebview) renderAll();
+  }, 300);
+</script>
+</body>
+</html>
