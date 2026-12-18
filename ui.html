@@ -2339,14 +2339,26 @@
       }
     });
 
+    let pillDragActive = false;
+
+    document.getElementById("pill").addEventListener("mousedown", (e) => {
+      if (!e.target.closest("#pill-drag")) {
+        pillDragActive = false;
+      }
+    });
+
     document.getElementById("pill").addEventListener("click", (e) => {
-      if (e.target.closest("#pill-drag")) return;
+      if (pillDragActive || e.target.closest("#pill-drag")) {
+        pillDragActive = false;
+        return;
+      }
       setExpanded(true);
     });
 
     // Desktop-clamped native drag (pill grip & expanded panel header)
     document.getElementById("pill-drag").addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
+      pillDragActive = true;
       e.preventDefault();
       e.stopPropagation();
       if (window.pywebview && window.pywebview.api && window.pywebview.api.start_window_action) {
