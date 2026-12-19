@@ -105,6 +105,20 @@
   }
   .status-dot.done { background: var(--green); box-shadow: 0 0 8px var(--green); }
   .status-dot.exam { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .status-dot.failed { background: var(--danger); box-shadow: 0 0 9px var(--danger); }
+  .status-dot.running {
+    background: var(--accent-2);
+    box-shadow: 0 0 10px var(--accent-2);
+    animation: kairoPulse 1.3s ease-in-out infinite;
+  }
+  @keyframes kairoPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+  @keyframes kairoSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
 
   .pill-date {
     font-size: 12px;
@@ -148,6 +162,11 @@
   .pill-badge.all-done {
     background: rgba(73, 230, 165, 0.28);
     border-color: rgba(73, 230, 165, 0.55);
+  }
+  .pill-badge.has-failed {
+    background: rgba(255, 107, 122, 0.32);
+    border-color: rgba(255, 130, 145, 0.72);
+    color: #fff;
   }
 
   .pill-chevron {
@@ -1174,6 +1193,9 @@
     border-color: var(--rim);
   }
   .task-card.done { opacity: 0.62; }
+  .task-card.failed { border-left: 2.5px solid var(--danger); }
+  .task-card.running { border-left: 2.5px solid var(--accent-2); }
+  .task-card.overdue { border-left: 2.5px solid var(--amber); }
 
   .task-top {
     display: flex;
@@ -1204,8 +1226,44 @@
     color: #062115;
     font-weight: 800;
   }
+  .chk.failed {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #ffffff;
+    font-weight: 800;
+  }
+  .chk.running {
+    background: rgba(108, 212, 255, 0.24);
+    border-color: var(--accent-2);
+    color: var(--accent-2);
+    font-weight: 800;
+  }
+  .chk.running .chk-spin {
+    display: inline-block;
+    animation: kairoSpin 1.1s linear infinite;
+  }
+  .chk.overdue {
+    background: rgba(255, 196, 99, 0.22);
+    border-color: var(--amber);
+    color: var(--amber);
+    font-weight: 900;
+    font-size: 12.5px;
+    line-height: 1;
+  }
+  body.light-theme .chk.overdue {
+    background: rgba(255, 186, 66, 0.28);
+    border-color: #c87a00;
+    color: #a86200;
+  }
 
   .task-body { flex: 1; min-width: 0; }
+
+  .task-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
 
   .task-title {
     font-size: 12.8px;
@@ -1220,6 +1278,224 @@
     color: var(--muted);
   }
 
+  .agent-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.8px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(108, 212, 255, 0.22);
+    border: 1px solid rgba(108, 212, 255, 0.5);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .time-chip {
+    display: inline-flex;
+    align-items: center;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 10.2px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(155, 140, 255, 0.26);
+    border: 1px solid rgba(190, 178, 255, 0.52);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .sync-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.6px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(74, 222, 170, 0.20);
+    border: 1px solid rgba(74, 222, 170, 0.48);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .task-filter-bar {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 0 13px 6px;
+    flex-wrap: wrap;
+  }
+  .task-filter-bar.show { display: flex; }
+  .filter-pill {
+    border: 1px solid var(--rim-soft);
+    background: var(--btn-bg);
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 10.6px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .filter-pill:hover { color: var(--text); border-color: var(--rim); }
+  .filter-pill.active {
+    background: rgba(155, 140, 255, 0.28);
+    border-color: rgba(190, 178, 255, 0.6);
+    color: var(--text);
+  }
+  .filter-pill.has-fail {
+    border-color: rgba(255, 107, 122, 0.62);
+    color: #ffb3bc;
+  }
+  .filter-pill.has-fail.active {
+    background: rgba(255, 107, 122, 0.34);
+    color: #fff;
+  }
+  .filter-pill.has-overdue {
+    border-color: rgba(255, 196, 99, 0.65);
+    color: #ffe2a8;
+  }
+  .filter-pill.has-overdue.active {
+    background: rgba(255, 196, 99, 0.34);
+    color: #fff;
+  }
+  body.light-theme .filter-pill.has-fail { color: #b42336; }
+  body.light-theme .filter-pill.has-fail.active { color: #fff; }
+  body.light-theme .filter-pill.has-overdue { color: #9c5b00; }
+  body.light-theme .filter-pill.has-overdue.active { color: #fff; }
+  .status-dot.overdue {
+    background: var(--amber);
+    box-shadow: 0 0 8px rgba(255, 196, 99, 0.72);
+  }
+  .pill-badge.has-overdue {
+    background: rgba(255, 196, 99, 0.24);
+    border-color: rgba(255, 196, 99, 0.55);
+    color: #ffe4b0;
+  }
+  body.light-theme .pill-badge.has-overdue { color: #8c5000; }
+
+  .task-run-summary {
+    font-size: 10.8px;
+    color: var(--text);
+    margin-top: 4px;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    border-left: 2px solid var(--accent-2);
+    line-height: 1.38;
+    text-shadow: var(--tshadow);
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+  .task-run-summary:hover { background: rgba(255, 255, 255, 0.11); }
+  .task-card.done .task-run-summary { border-left-color: var(--green); }
+  .task-card.failed .task-run-summary {
+    border-left-color: var(--danger);
+    background: rgba(255, 107, 122, 0.14);
+    color: #ffd0d6;
+  }
+  body.light-theme .task-run-summary { background: rgba(20, 28, 48, 0.06); }
+  body.light-theme .task-card.failed .task-run-summary {
+    background: rgba(255, 107, 122, 0.15);
+    color: #a82032;
+  }
+
+  .mini-act-btn.fail-btn {
+    padding: 2px 5px;
+    opacity: 0.55;
+  }
+  .task-card:hover .mini-act-btn.fail-btn,
+  .mini-act-btn.fail-btn.active { opacity: 1; }
+  .mini-act-btn.fail-btn:hover,
+  .mini-act-btn.fail-btn.active {
+    background: rgba(255, 107, 122, 0.34);
+    border-color: rgba(255, 140, 150, 0.72);
+    color: #fff;
+  }
+  .mini-act-btn.retry-btn {
+    background: rgba(155, 140, 255, 0.26);
+    border-color: rgba(190, 178, 255, 0.55);
+  }
+  .mini-act-btn.retry-btn:hover {
+    background: rgba(108, 212, 255, 0.34);
+    border-color: rgba(140, 224, 255, 0.75);
+  }
+
+  .run-log-drawer {
+    margin-left: 26px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid var(--rim-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  body.light-theme .run-log-drawer {
+    background: rgba(20, 28, 48, 0.08);
+  }
+  .run-log-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .run-log-pre {
+    margin: 0;
+    max-height: 120px;
+    overflow: auto;
+    padding: 6px 7px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.36);
+    color: #e6ecff;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 10.2px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: text;
+  }
+  body.light-theme .run-log-pre {
+    background: rgba(20, 25, 42, 0.88);
+    color: #eef3ff;
+  }
+
+  .code-snippet {
+    margin: 0;
+    max-height: 135px;
+    overflow: auto;
+    padding: 8px 9px;
+    border-radius: 9px;
+    background: rgba(0, 0, 0, 0.34);
+    border: 1px solid var(--rim-soft);
+    color: #dce8ff;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 10.5px;
+    line-height: 1.42;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: text;
+  }
+  body.light-theme .code-snippet {
+    background: rgba(20, 25, 42, 0.90);
+    color: #eef3ff;
+  }
+
+  .agent-add-box {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 8px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.16);
+    border: 1px solid var(--rim-soft);
+  }
+  body.light-theme .agent-add-box { background: rgba(255, 255, 255, 0.45); }
+  .agent-add-box.show { display: flex; }
+
   .task-note {
     font-size: 11.2px;
     color: var(--muted);
@@ -1231,8 +1507,10 @@
   .task-actions {
     display: flex;
     align-items: center;
-    gap: 3px;
-    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-left: 26px;
+    margin-top: 1px;
   }
 
   .mini-act-btn {
@@ -1240,43 +1518,97 @@
     background: var(--btn-bg);
     color: var(--text);
     border-radius: 7px;
-    padding: 2px 6px;
+    padding: 2.5px 7px;
     font-size: 10.5px;
     font-weight: 600;
     font-family: var(--font);
     cursor: pointer;
     text-shadow: var(--tshadow);
     transition: all 0.14s ease;
+    white-space: nowrap;
   }
   .mini-act-btn:hover {
     background: rgba(255, 196, 99, 0.28);
     border-color: rgba(255, 196, 99, 0.65);
   }
-  .mini-act-btn.del {
-    padding: 2px 6px;
-    opacity: 0.55;
+  .mini-act-btn.active {
+    background: rgba(155, 140, 255, 0.36);
+    border-color: rgba(190, 178, 255, 0.8);
+    color: #fff;
   }
-  .task-card:hover .mini-act-btn.del { opacity: 1; }
+  .mini-act-btn.del {
+    padding: 2.5px 7px;
+    border-color: rgba(255, 124, 138, 0.35);
+    color: #ffb8c0;
+    opacity: 0.92;
+  }
+  body.light-theme .mini-act-btn.del {
+    color: #b42336;
+    border-color: rgba(180, 35, 54, 0.35);
+  }
   .mini-act-btn.del:hover {
-    background: rgba(255, 107, 122, 0.35);
-    border-color: rgba(255, 140, 150, 0.7);
+    background: rgba(255, 107, 122, 0.38);
+    border-color: rgba(255, 140, 150, 0.8);
     color: #fff;
   }
 
-  /* Inline Postpone Picker */
-  .postpone-bar {
+  /* Inline Reschedule Panel (Advance / Postpone: ±H:M, ±N days, Month Calendar) */
+  .resched-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px 9px;
+    margin-left: 24px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.26);
+    border: 1px solid var(--rim-soft);
+  }
+  body.light-theme .resched-panel {
+    background: rgba(255, 255, 255, 0.62);
+  }
+  .resched-dir-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .resched-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 5px;
-    padding: 7px 8px;
-    margin-left: 24px;
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.22);
-    border: 1px solid var(--rim-soft);
+    font-size: 11px;
+    color: var(--muted);
   }
-  body.light-theme .postpone-bar {
-    background: rgba(255, 255, 255, 0.55);
+  .num-input {
+    width: 48px;
+    background: rgba(0, 0, 0, 0.24);
+    border: 1px solid var(--rim-soft);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 2.5px 6px;
+    font-size: 11px;
+    font-family: var(--font);
+    outline: none;
+    text-align: center;
+    user-select: text;
+  }
+  body.light-theme .num-input { background: rgba(255, 255, 255, 0.78); }
+  .num-input:focus { border-color: var(--accent); }
+  .resched-cal-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--rim-soft);
+  }
+  .mc-day.disabled {
+    opacity: 0.24;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .mc-day.cur-origin {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 1px rgba(255, 196, 99, 0.45);
   }
 
   .date-input {
@@ -1528,6 +1860,7 @@
           <nav class="settings-nav" id="settings-nav">
             <button class="snav-btn active" data-spane="appearance" id="snav-appearance">🎨 外观</button>
             <button class="snav-btn" data-spane="general" id="snav-general">⚙️ 通用</button>
+            <button class="snav-btn" data-spane="agent" id="snav-agent">🔄 同步与汇报</button>
             <button class="snav-btn" data-spane="data" id="snav-data">📂 数据与关于</button>
           </nav>
 
@@ -1611,7 +1944,70 @@
               </div>
             </div>
 
-            <!-- Pane 3: Data & About -->
+            <!-- Pane 3: Automation Sync & Zero-MCP Report Board -->
+            <div class="settings-pane" id="spane-agent">
+              <div class="settings-card">
+                <div class="settings-card-head" id="lbl-sec-sync">🔄 本机自动化源（只读同步）</div>
+                <div class="setting-item">
+                  <div class="setting-meta">
+                    <span class="setting-name" id="lbl-sync-ag">Antigravity 定时任务</span>
+                    <span class="setting-desc" id="desc-sync-ag">只读扫描本机 Antigravity 自动化计划，自动同步到日历</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                    <span class="lt-count-pill" id="ag-sync-count">0</span>
+                    <button class="toggle-pill on" id="btn-sync-ag">已开启</button>
+                  </div>
+                </div>
+                <div class="setting-item">
+                  <div class="setting-meta">
+                    <span class="setting-name" id="lbl-sync-dsh">DeepSeek Harness 定时任务</span>
+                    <span class="setting-desc" id="desc-sync-dsh">只读扫描 ~/.dsh/storages/schedule.json 中的活跃计划</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                    <span class="lt-count-pill" id="dsh-sync-count">0</span>
+                    <button class="toggle-pill on" id="btn-sync-dsh">已开启</button>
+                  </div>
+                </div>
+                <div class="setting-item">
+                  <div class="setting-meta">
+                    <span class="setting-name" id="lbl-sync-inbox">本地收件箱自动入库（inbox/）</span>
+                    <span class="setting-desc" id="desc-sync-inbox">监听 inbox/ 中的 JSON 战报文件，秒级回写 ✓ / × 与日志</span>
+                  </div>
+                  <button class="toggle-pill on" id="btn-sync-inbox">已开启</button>
+                </div>
+                <div class="setting-item" style="justify-content:flex-end;gap:6px">
+                  <button class="icon-btn" id="btn-open-inbox">📂 打开收件箱</button>
+                  <button class="primary-btn" id="btn-sync-now" style="padding:4px 11px;font-size:11px">🔄 立即同步</button>
+                </div>
+              </div>
+              <div class="settings-card">
+                <div class="settings-card-head" id="lbl-sec-report">📣 零 MCP 战报接入</div>
+                <div class="setting-item">
+                  <div class="setting-meta">
+                    <span class="setting-name" id="lbl-report-prompt">通用 Skill 与汇报提示词</span>
+                    <span class="setting-desc" id="desc-report-prompt">安装 kairo-report Skill 后，本机 Agent 跑完定时任务会自动打勾或打叉</span>
+                    <span class="setting-desc" id="skill-targets-status" style="color:var(--accent-2);margin-top:2px"></span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end">
+                    <button class="primary-btn" id="btn-install-skill" style="padding:3px 9px;font-size:10.8px">⚡ 一键安装 Skill</button>
+                    <button class="icon-btn" id="btn-open-skill">📦 目录</button>
+                    <button class="icon-btn" id="btn-copy-prompt">📋 复制提示词</button>
+                  </div>
+                </div>
+                <div class="setting-item" style="align-items:center">
+                  <span class="setting-name" id="lbl-cli-cmd">一行汇报命令（脚本 / Agent 通用）</span>
+                  <button class="icon-btn" id="btn-copy-cli">📋 复制命令</button>
+                </div>
+                <pre class="code-snippet" id="agent-cli-snippet">Loading...</pre>
+                <div class="setting-item" style="align-items:center">
+                  <span class="setting-name" id="lbl-inbox-json">收件箱 JSON 战报格式（inbox/*.json）</span>
+                  <button class="icon-btn" id="btn-copy-inbox-json">📋 复制 JSON</button>
+                </div>
+                <pre class="code-snippet" id="agent-inbox-snippet">Loading...</pre>
+              </div>
+            </div>
+
+            <!-- Pane 4: Data & About -->
             <div class="settings-pane" id="spane-data">
               <div class="settings-card">
                 <div class="settings-card-head" id="lbl-sec-data">📂 数据与关于</div>
@@ -1692,6 +2088,9 @@
         </div>
       </div>
 
+      <!-- Compact Source / Status Filter Bar -->
+      <div class="task-filter-bar" id="task-filter-bar"></div>
+
       <!-- Daily Tasks List (Mouse Wheel Scrolls Vertically!) -->
       <div class="tasks-scroll" id="tasks-list"></div>
 
@@ -1703,6 +2102,15 @@
         </div>
         <input class="field" id="inp-title" placeholder="任务内容（例如：阅读项目文档并整理笔记）" />
         <input class="field" id="inp-note" placeholder="可选备注（例如：重点看异常处理）" />
+        <div class="row-2" id="daily-time-row" style="align-items:center">
+          <span id="lbl-task-time" style="font-size:11px;color:var(--muted);white-space:nowrap">🕒 具体时间</span>
+          <input class="field" id="inp-task-time" type="time" style="flex:1" />
+          <button class="icon-btn" type="button" id="btn-clear-task-time">全天</button>
+          <button class="icon-btn" type="button" id="btn-toggle-agent-fields">🤖 来源</button>
+        </div>
+        <div class="agent-add-box" id="daily-agent-box">
+          <input class="field" id="inp-agent-name" placeholder="来源工具名（如 Antigravity / DSH / Script）" />
+        </div>
         <div class="lt-deadline-row" id="lt-deadline-row">
           <div class="lt-sched-tabs">
             <button class="sched-tab active" id="btn-sched-range">📅 起止时间段</button>
@@ -1807,7 +2215,53 @@
       collapse: "收起",
       secAppearance: "🎨 外观",
       secGeneral: "⚙️ 通用",
+      secAgent: "🔄 同步与汇报",
       secData: "📂 数据与关于",
+      secSyncCard: "🔄 本机自动化源（只读同步）",
+      syncAgTitle: "Antigravity 定时任务",
+      syncAgDesc: "只读扫描本机 Antigravity 自动化计划，自动同步到日历",
+      syncDshTitle: "DeepSeek Harness 定时任务",
+      syncDshDesc: "只读扫描 ~/.dsh/storages/schedule.json 中的活跃计划",
+      syncInboxTitle: "本地收件箱自动入库（inbox/）",
+      syncInboxDesc: "监听 inbox/ 中的 JSON 战报文件，秒级回写 ✓ / × 与日志",
+      syncNowBtn: "🔄 立即同步",
+      openInboxBtn: "📂 打开收件箱",
+      syncCountBadge: (n, det) => det ? `已发现 ${n} 项` : "未检测到",
+      toastSynced: (a, u, i) => (a || u || i) ? `同步完成：新增 ${a}，更新 ${u}，入库战报 ${i}` : "已是最新，无新增变更",
+      secReportCard: "📣 零 MCP 战报接入",
+      reportPromptTitle: "给 Agent 自动化的汇报提示词",
+      reportPromptDesc: "复制后粘贴到 Antigravity / DSH 等定时任务末尾，跑完自动来打勾或打叉",
+      copyPromptBtn: "📋 复制提示词",
+      installSkillBtn: "⚡ 安装 Skill",
+      reinstallSkillBtn: "🔄 重装 Skill",
+      toastSkillInstalled: (list) => list.length ? `已安装 kairo-report 到：${list.join(" / ")}` : "未检测到受支持的本机 Agent 目录",
+      cliCmdLabel: "一行汇报命令（脚本 / Agent 通用）",
+      inboxJsonLabel: "收件箱 JSON 战报格式（inbox/*.json）",
+      copyJson: "📋 复制 JSON",
+      copyCmd: "📋 复制命令",
+      toastCopied: "已复制到剪贴板",
+      filterAll: "全部",
+      filterManual: "个人",
+      filterAgent: "Agent",
+      filterFailed: "失败",
+      filterOverdue: "过时",
+      emptyFiltered: "当前筛选条件下暂无任务",
+      taskTimeLabel: "🕒 具体时间",
+      allDayBtn: "全天",
+      addAgentToggle: "🤖 来源",
+      phAgentName: "来源工具名（如 Antigravity / DSH / Script）",
+      toastUpdatedTask: "已更新任务",
+      markFailTip: "标为失败 ×（右键左框也可切换）",
+      clearFailTip: "取消失败标记",
+      chkHintTip: "左键切换 ✓，右键切换 ×",
+      delTaskTip: "删除任务",
+      viewLog: "日志",
+      hideLog: "收起日志",
+      openFullLog: "📄 完整日志",
+      toastExternalSync: "日程与战报已自动同步更新",
+      stLabels: { pending: "待办", running: "运行中", done: "成功", failed: "失败" },
+      pillRunning: (title) => `运行中 · ${title}`,
+      pillFailed: (n, title) => `×${n} 失败 · ${title}`,
       backToMain: "← 返回日程",
       localData: "本地日程数据",
       openFolderShort: "📂 打开目录",
@@ -1866,7 +2320,19 @@
       pillNoTask: "今日暂无安排 · 点击添加",
       pillAllDone: "今日任务已全部完成！",
       pillNext: (m, d, label) => `下项 ${m}/${d} · ${label}`,
+      advance: "提前",
       postpone: "推迟",
+      advanceTab: "⏪ 提前 (-)",
+      postponeTab: "⏩ 推迟 (+)",
+      unitHour: "小时",
+      unitMin: "分钟",
+      unitDay: "天",
+      applyBtn: "应用",
+      delBtnText: "🗑 删除",
+      failBtnText: "× 失败",
+      toastDeletedTask: "已删除任务",
+      toastNeedShift: "请输入大于 0 的调整时间或天数",
+      toastRescheduled: (ds, tm) => `已调整到 ${ds}${tm ? " " + tm : ""}（点我跳转）`,
       plusDay: (n) => `+${n}天`,
       confirm: "确定",
       cancel: "取消",
@@ -1919,7 +2385,53 @@
       collapse: "收合",
       secAppearance: "🎨 外觀",
       secGeneral: "⚙️ 一般",
+      secAgent: "🔄 同步與回報",
       secData: "📂 資料與關於",
+      secSyncCard: "🔄 本機自動化來源（唯讀同步）",
+      syncAgTitle: "Antigravity 定時任務",
+      syncAgDesc: "唯讀掃描本機 Antigravity 自動化計畫，自動同步到日曆",
+      syncDshTitle: "DeepSeek Harness 定時任務",
+      syncDshDesc: "唯讀掃描 ~/.dsh/storages/schedule.json 中的活躍計畫",
+      syncInboxTitle: "本機收件匣自動入庫（inbox/）",
+      syncInboxDesc: "監聽 inbox/ 中的 JSON 戰報檔，秒級回寫 ✓ / × 與日誌",
+      syncNowBtn: "🔄 立即同步",
+      openInboxBtn: "📂 開啟收件匣",
+      syncCountBadge: (n, det) => det ? `已發現 ${n} 項` : "未偵測到",
+      toastSynced: (a, u, i) => (a || u || i) ? `同步完成：新增 ${a}，更新 ${u}，入庫戰報 ${i}` : "已是最新，無新增變更",
+      secReportCard: "📣 零 MCP 戰報接入",
+      reportPromptTitle: "給 Agent 自動化的回報提示詞",
+      reportPromptDesc: "複製後貼到 Antigravity / DSH 等定時任務結尾，跑完自動來打勾或打叉",
+      copyPromptBtn: "📋 複製提示詞",
+      installSkillBtn: "⚡ 安裝 Skill",
+      reinstallSkillBtn: "🔄 重裝 Skill",
+      toastSkillInstalled: (list) => list.length ? `已安裝 kairo-report 到：${list.join(" / ")}` : "未偵測到受支援的本機 Agent 目錄",
+      cliCmdLabel: "一行回報指令（腳本 / Agent 通用）",
+      inboxJsonLabel: "收件匣 JSON 戰報格式（inbox/*.json）",
+      copyJson: "📋 複製 JSON",
+      copyCmd: "📋 複製指令",
+      toastCopied: "已複製到剪貼簿",
+      filterAll: "全部",
+      filterManual: "個人",
+      filterAgent: "Agent",
+      filterFailed: "失敗",
+      filterOverdue: "逾時",
+      emptyFiltered: "目前篩選條件下暫無任務",
+      taskTimeLabel: "🕒 具體時間",
+      allDayBtn: "全天",
+      addAgentToggle: "🤖 來源",
+      phAgentName: "來源工具名（如 Antigravity / DSH / Script）",
+      toastUpdatedTask: "已更新任務",
+      markFailTip: "標為失敗 ×（右鍵左框亦可切換）",
+      clearFailTip: "取消失敗標記",
+      chkHintTip: "左鍵切換 ✓，右鍵切換 ×",
+      delTaskTip: "刪除任務",
+      viewLog: "日誌",
+      hideLog: "收合日誌",
+      openFullLog: "📄 完整日誌",
+      toastExternalSync: "日程與戰報已自動同步更新",
+      stLabels: { pending: "待辦", running: "執行中", done: "成功", failed: "失敗" },
+      pillRunning: (title) => `執行中 · ${title}`,
+      pillFailed: (n, title) => `×${n} 失敗 · ${title}`,
       backToMain: "← 返回日程",
       localData: "本機日程資料",
       openFolderShort: "📂 開啟目錄",
@@ -1978,7 +2490,19 @@
       pillNoTask: "今日尚無安排 · 點擊新增",
       pillAllDone: "今日任務已全部完成！",
       pillNext: (m, d, label) => `下項 ${m}/${d} · ${label}`,
+      advance: "提前",
       postpone: "順延",
+      advanceTab: "⏪ 提前 (-)",
+      postponeTab: "⏩ 順延 (+)",
+      unitHour: "小時",
+      unitMin: "分鐘",
+      unitDay: "天",
+      applyBtn: "套用",
+      delBtnText: "🗑 刪除",
+      failBtnText: "× 失敗",
+      toastDeletedTask: "已刪除任務",
+      toastNeedShift: "請輸入大於 0 的調整時間或天數",
+      toastRescheduled: (ds, tm) => `已調整至 ${ds}${tm ? " " + tm : ""}（點我跳轉）`,
       plusDay: (n) => `+${n}天`,
       confirm: "確定",
       cancel: "取消",
@@ -2031,7 +2555,53 @@
       collapse: "Hide",
       secAppearance: "🎨 Appearance",
       secGeneral: "⚙️ General",
+      secAgent: "🔄 Sync & Reports",
       secData: "📂 Data & About",
+      secSyncCard: "🔄 Local Schedule Sources (Read-Only)",
+      syncAgTitle: "Antigravity Automations",
+      syncAgDesc: "Read-only scan of local Antigravity cron schedules onto your calendar",
+      syncDshTitle: "DeepSeek Harness Schedules",
+      syncDshDesc: "Read-only scan of active schedules in ~/.dsh/storages/schedule.json",
+      syncInboxTitle: "Local Report Inbox (inbox/)",
+      syncInboxDesc: "Watches inbox/*.json drops and updates ✓ / × and logs automatically",
+      syncNowBtn: "🔄 Sync Now",
+      openInboxBtn: "📂 Open Inbox",
+      syncCountBadge: (n, det) => det ? `${n} found` : "Not found",
+      toastSynced: (a, u, i) => (a || u || i) ? `Synced: +${a} new, ${u} updated, ${i} reports` : "Already up to date",
+      secReportCard: "📣 Zero-MCP Report Intake",
+      reportPromptTitle: "Automation Report Prompt",
+      reportPromptDesc: "Paste at the end of any Agent automation so it reports ✓ / × back to Kairo",
+      copyPromptBtn: "📋 Copy Prompt",
+      installSkillBtn: "⚡ Install Skill",
+      reinstallSkillBtn: "🔄 Reinstall Skill",
+      toastSkillInstalled: (list) => list.length ? `Installed kairo-report to: ${list.join(" / ")}` : "No supported local Agent directories detected",
+      cliCmdLabel: "One-Line Report Command (Agent / Script)",
+      inboxJsonLabel: "Drop-In Inbox JSON Format (inbox/*.json)",
+      copyJson: "📋 Copy JSON",
+      copyCmd: "📋 Copy CLI",
+      toastCopied: "Copied to clipboard",
+      filterAll: "All",
+      filterManual: "Personal",
+      filterAgent: "Agent",
+      filterFailed: "Failed",
+      filterOverdue: "Overdue",
+      emptyFiltered: "No tasks match this filter",
+      taskTimeLabel: "🕒 Time",
+      allDayBtn: "All-day",
+      addAgentToggle: "🤖 Source",
+      phAgentName: "Source tool (e.g. Antigravity / DSH / Script)",
+      toastUpdatedTask: "Task updated",
+      markFailTip: "Mark failed × (or right-click checkbox)",
+      clearFailTip: "Clear failed mark",
+      chkHintTip: "Left-click: ✓ | Right-click: ×",
+      delTaskTip: "Delete task",
+      viewLog: "Log",
+      hideLog: "Hide Log",
+      openFullLog: "📄 Full Log",
+      toastExternalSync: "Schedule & reports synced",
+      stLabels: { pending: "Pending", running: "Running", done: "Done", failed: "Failed" },
+      pillRunning: (title) => `Running · ${title}`,
+      pillFailed: (n, title) => `×${n} Failed · ${title}`,
       backToMain: "← Back",
       localData: "Local Schedule Data",
       openFolderShort: "📂 Open Folder",
@@ -2090,7 +2660,19 @@
       pillNoTask: "No tasks today · Click to add",
       pillAllDone: "All tasks done for today!",
       pillNext: (m, d, label) => `Next ${m}/${d} · ${label}`,
-      postpone: "Move",
+      advance: "Earlier",
+      postpone: "Later",
+      advanceTab: "⏪ Earlier (-)",
+      postponeTab: "⏩ Later (+)",
+      unitHour: "hr",
+      unitMin: "min",
+      unitDay: "d",
+      applyBtn: "Apply",
+      delBtnText: "🗑 Delete",
+      failBtnText: "× Fail",
+      toastDeletedTask: "Task deleted",
+      toastNeedShift: "Enter a value greater than 0",
+      toastRescheduled: (ds, tm) => `Moved to ${ds}${tm ? " " + tm : ""} (click to view)`,
       plusDay: (n) => `+${n}d`,
       confirm: "OK",
       cancel: "Cancel",
@@ -2143,7 +2725,53 @@
       collapse: "収納",
       secAppearance: "🎨 外観",
       secGeneral: "⚙️ 一般",
+      secAgent: "🔄 同期・レポート",
       secData: "📂 データ・情報",
+      secSyncCard: "🔄 ローカル自動化ソース（読み取り専用）",
+      syncAgTitle: "Antigravity 定期タスク",
+      syncAgDesc: "ローカルの Antigravity 定期予定を読み取り専用で自動同期",
+      syncDshTitle: "DeepSeek Harness 定期タスク",
+      syncDshDesc: "~/.dsh/storages/schedule.json の有効な予定を自動同期",
+      syncInboxTitle: "受信トレイ自動取り込み（inbox/）",
+      syncInboxDesc: "inbox/*.json の結果レポートを監視し ✓ / × とログを自動反映",
+      syncNowBtn: "🔄 今すぐ同期",
+      openInboxBtn: "📂 受信トレイを開く",
+      syncCountBadge: (n, det) => det ? `${n} 件検出` : "未検出",
+      toastSynced: (a, u, i) => (a || u || i) ? `同期完了：新規 ${a}、更新 ${u}、レポート ${i}` : "最新状態です",
+      secReportCard: "📣 ゼロ MCP レポート連携",
+      reportPromptTitle: "Agent 自動化用レポート指示文",
+      reportPromptDesc: "定期タスク末尾に貼るだけで完了時に Kairo へ自動報告",
+      copyPromptBtn: "📋 指示文コピー",
+      installSkillBtn: "⚡ Skill を導入",
+      reinstallSkillBtn: "🔄 Skill 再導入",
+      toastSkillInstalled: (list) => list.length ? `kairo-report を導入しました: ${list.join(" / ")}` : "対応するローカル Agent が検出されませんでした",
+      cliCmdLabel: "1行レポートコマンド（Agent / スクリプト）",
+      inboxJsonLabel: "受信トレイ JSON 形式（inbox/*.json）",
+      copyJson: "📋 JSON コピー",
+      copyCmd: "📋 コマンドコピー",
+      toastCopied: "クリップボードにコピーしました",
+      filterAll: "すべて",
+      filterManual: "個人",
+      filterAgent: "Agent",
+      filterFailed: "失敗",
+      filterOverdue: "期限切れ",
+      emptyFiltered: "該当するタスクはありません",
+      taskTimeLabel: "🕒 時刻",
+      allDayBtn: "終日",
+      addAgentToggle: "🤖 ソース",
+      phAgentName: "ツール名（例: Antigravity / DSH / Script）",
+      toastUpdatedTask: "タスクを更新しました",
+      markFailTip: "失敗 × を付ける（右クリック可）",
+      clearFailTip: "失敗マークを解除",
+      chkHintTip: "左クリック: ✓ / 右クリック: ×",
+      delTaskTip: "タスクを削除",
+      viewLog: "ログ",
+      hideLog: "ログを閉じる",
+      openFullLog: "📄 全文ログ",
+      toastExternalSync: "予定とレポートを同期しました",
+      stLabels: { pending: "未完了", running: "実行中", done: "完了", failed: "失敗" },
+      pillRunning: (title) => `実行中 · ${title}`,
+      pillFailed: (n, title) => `×${n} 失敗 · ${title}`,
       backToMain: "← 戻る",
       localData: "ローカルデータ",
       openFolderShort: "📂 フォルダを開く",
@@ -2202,7 +2830,19 @@
       pillNoTask: "今日の予定なし · クリックで追加",
       pillAllDone: "今日のタスクをすべて完了！",
       pillNext: (m, d, label) => `次 ${m}/${d} · ${label}`,
+      advance: "前倒し",
       postpone: "延期",
+      advanceTab: "⏪ 前倒し (-)",
+      postponeTab: "⏩ 延期 (+)",
+      unitHour: "時間",
+      unitMin: "分",
+      unitDay: "日",
+      applyBtn: "適用",
+      delBtnText: "🗑 削除",
+      failBtnText: "× 失敗",
+      toastDeletedTask: "タスクを削除しました",
+      toastNeedShift: "0より大きい値を入力してください",
+      toastRescheduled: (ds, tm) => `${ds}${tm ? " " + tm : ""} に変更しました（クリックで移動）`,
       plusDay: (n) => `+${n}日`,
       confirm: "決定",
       cancel: "キャンセル",
@@ -2255,7 +2895,53 @@
       collapse: "접기",
       secAppearance: "🎨 외관",
       secGeneral: "⚙️ 일반",
+      secAgent: "🔄 동기화 · 리포트",
       secData: "📂 데이터 · 정보",
+      secSyncCard: "🔄 로컬 자동화 소스 (읽기 전용)",
+      syncAgTitle: "Antigravity 예약 작업",
+      syncAgDesc: "로컬 Antigravity 예약 일정을 읽기 전용으로 자동 동기화",
+      syncDshTitle: "DeepSeek Harness 예약 작업",
+      syncDshDesc: "~/.dsh/storages/schedule.json의 활성 일정을 자동 동기화",
+      syncInboxTitle: "로컬 수신함 자동 수집 (inbox/)",
+      syncInboxDesc: "inbox/*.json 리포트를 감시해 ✓ / × 및 로그를 자동 반영",
+      syncNowBtn: "🔄 지금 동기화",
+      openInboxBtn: "📂 수신함 열기",
+      syncCountBadge: (n, det) => det ? `${n}개 감지` : "감지 안 됨",
+      toastSynced: (a, u, i) => (a || u || i) ? `동기화 완료: 신규 ${a}, 갱신 ${u}, 리포트 ${i}` : "최신 상태입니다",
+      secReportCard: "📣 제로 MCP 리포트 연동",
+      reportPromptTitle: "Agent 자동화 보고 프롬프트",
+      reportPromptDesc: "예약 작업 끝에 붙여 넣으면 완료 시 Kairo로 결과를 자동 보고",
+      copyPromptBtn: "📋 프롬프트 복사",
+      installSkillBtn: "⚡ Skill 설치",
+      reinstallSkillBtn: "🔄 Skill 재설치",
+      toastSkillInstalled: (list) => list.length ? `kairo-report 설치됨: ${list.join(" / ")}` : "지원되는 로컬 Agent가 감지되지 않았습니다",
+      cliCmdLabel: "한 줄 보고 명령 (Agent / 스크립트)",
+      inboxJsonLabel: "수신함 JSON 형식 (inbox/*.json)",
+      copyJson: "📋 JSON 복사",
+      copyCmd: "📋 명령 복사",
+      toastCopied: "클립보드에 복사되었습니다",
+      filterAll: "전체",
+      filterManual: "개인",
+      filterAgent: "Agent",
+      filterFailed: "실패",
+      filterOverdue: "지남",
+      emptyFiltered: "조건에 맞는 작업이 없습니다",
+      taskTimeLabel: "🕒 시간",
+      allDayBtn: "종일",
+      addAgentToggle: "🤖 소스",
+      phAgentName: "도구 이름 (예: Antigravity / DSH / Script)",
+      toastUpdatedTask: "할 일이 수정되었습니다",
+      markFailTip: "실패 × 표시 (우클릭 가능)",
+      clearFailTip: "실패 표시 해제",
+      chkHintTip: "좌클릭: ✓ / 우클릭: ×",
+      delTaskTip: "할 일 삭제",
+      viewLog: "로그",
+      hideLog: "로그 접기",
+      openFullLog: "📄 전체 로그",
+      toastExternalSync: "일정 및 리포트가 동기화되었습니다",
+      stLabels: { pending: "대기", running: "실행 중", done: "완료", failed: "실패" },
+      pillRunning: (title) => `실행 중 · ${title}`,
+      pillFailed: (n, title) => `×${n} 실패 · ${title}`,
       backToMain: "← 돌아가기",
       localData: "로컬 일정 데이터",
       openFolderShort: "📂 폴더 열기",
@@ -2314,7 +3000,19 @@
       pillNoTask: "오늘 일정 없음 · 클릭해서 추가",
       pillAllDone: "오늘 할 일을 모두 완료했어요!",
       pillNext: (m, d, label) => `다음 ${m}/${d} · ${label}`,
+      advance: "앞당김",
       postpone: "미루기",
+      advanceTab: "⏪ 앞당김 (-)",
+      postponeTab: "⏩ 미루기 (+)",
+      unitHour: "시간",
+      unitMin: "분",
+      unitDay: "일",
+      applyBtn: "적용",
+      delBtnText: "🗑 삭제",
+      failBtnText: "× 실패",
+      toastDeletedTask: "할 일을 삭제했습니다",
+      toastNeedShift: "0보다 큰 값을 입력하세요",
+      toastRescheduled: (ds, tm) => `${ds}${tm ? " " + tm : ""}로 변경됨 (클릭해 이동)`,
       plusDay: (n) => `+${n}일`,
       confirm: "확인",
       cancel: "취소",
@@ -2452,10 +3150,46 @@
 
     document.getElementById("lbl-sec-appearance").textContent = t.secAppearance;
     document.getElementById("lbl-sec-general").textContent = t.secGeneral;
+    document.getElementById("lbl-sec-sync").textContent = t.secSyncCard;
+    document.getElementById("lbl-sec-report").textContent = t.secReportCard;
     document.getElementById("lbl-sec-data").textContent = t.secData;
     document.getElementById("snav-appearance").textContent = t.secAppearance;
     document.getElementById("snav-general").textContent = t.secGeneral;
+    document.getElementById("snav-agent").textContent = t.secAgent;
     document.getElementById("snav-data").textContent = t.secData;
+
+    document.getElementById("lbl-sync-ag").textContent = t.syncAgTitle;
+    document.getElementById("desc-sync-ag").textContent = t.syncAgDesc;
+    document.getElementById("lbl-sync-dsh").textContent = t.syncDshTitle;
+    document.getElementById("desc-sync-dsh").textContent = t.syncDshDesc;
+    document.getElementById("lbl-sync-inbox").textContent = t.syncInboxTitle;
+    document.getElementById("desc-sync-inbox").textContent = t.syncInboxDesc;
+    document.getElementById("btn-sync-now").textContent = t.syncNowBtn;
+    document.getElementById("btn-open-inbox").textContent = t.openInboxBtn;
+    document.getElementById("lbl-report-prompt").textContent = t.reportPromptTitle;
+    document.getElementById("desc-report-prompt").textContent = t.reportPromptDesc;
+    document.getElementById("btn-copy-prompt").textContent = t.copyPromptBtn;
+    document.getElementById("lbl-cli-cmd").textContent = t.cliCmdLabel;
+    document.getElementById("lbl-inbox-json").textContent = t.inboxJsonLabel;
+    document.getElementById("btn-copy-cli").textContent = t.copyCmd;
+    document.getElementById("btn-copy-inbox-json").textContent = t.copyJson;
+
+    document.getElementById("lbl-task-time").textContent = t.taskTimeLabel;
+    document.getElementById("btn-clear-task-time").textContent = t.allDayBtn;
+    document.getElementById("btn-toggle-agent-fields").textContent = t.addAgentToggle;
+    document.getElementById("inp-agent-name").placeholder = t.phAgentName;
+
+    const ss = (appData.meta && appData.meta.sync_sources) || { antigravity: true, dsh: true, inbox: true };
+    const agBtn = document.getElementById("btn-sync-ag");
+    agBtn.classList.toggle("on", ss.antigravity !== false);
+    agBtn.textContent = (ss.antigravity !== false) ? t.on : t.off;
+    const dshBtn = document.getElementById("btn-sync-dsh");
+    dshBtn.classList.toggle("on", ss.dsh !== false);
+    dshBtn.textContent = (ss.dsh !== false) ? t.on : t.off;
+    const ibBtn = document.getElementById("btn-sync-inbox");
+    ibBtn.classList.toggle("on", ss.inbox !== false);
+    ibBtn.textContent = (ss.inbox !== false) ? t.on : t.off;
+    renderSyncBadges();
     document.getElementById("btn-settings-back").textContent = t.backToMain;
     document.getElementById("lbl-settings-heading").textContent = t.settings;
     document.getElementById("lbl-local-data").textContent = t.localData;
@@ -2535,9 +3269,127 @@
   let viewMonth = new Date(selectedDate + "T00:00:00");
   let draftLinks = [];
   let postponeTaskId = null;
+  let rescheduleDir = "postpone"; // "advance" | "postpone"
+  let rescheduleCalMonth = new Date();
+  let expandedLogIds = new Set();
+  let addAgentOpen = false;
+  let editingTaskId = null;
+  let taskFilter = "all"; // "all" | "manual" | "agent" | "failed"
+  let syncBoardCache = null;
   let toastTimer = null;
   let toastClickAction = null;
   let calWheelLock = 0;
+
+  function getTaskTime(task) {
+    if (!task) return "";
+    const direct = typeof task.time === "string" ? task.time.trim() : "";
+    if (/^([01]\d|2[0-3]):[0-5]\d$/.test(direct)) return direct;
+    const ag = task.agent && typeof task.agent.scheduled_time === "string" ? task.agent.scheduled_time.trim() : "";
+    if (/^([01]\d|2[0-3]):[0-5]\d$/.test(ag)) return ag;
+    return "";
+  }
+
+  function getTaskStatus(task) {
+    if (!task) return "pending";
+    const s = String(task.status || "").toLowerCase();
+    if (["pending", "running", "done", "failed"].includes(s)) return s;
+    return task.done ? "done" : "pending";
+  }
+
+  function nowHHMM() {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function isTaskOverdue(task, dateStr) {
+    if (getTaskStatus(task) !== "pending") return false;
+    const tStr = todayStr();
+    if (dateStr < tStr) return true;
+    if (dateStr > tStr) return false;
+    const tm = getTaskTime(task);
+    return Boolean(tm && tm < nowHHMM());
+  }
+
+  function applyTaskStatusLocal(task, status) {
+    task.status = status;
+    task.done = (status === "done");
+  }
+
+  async function updateTaskStatus(task, dateStr, nextStatus) {
+    applyTaskStatusLocal(task, nextStatus);
+    if (window.pywebview && window.pywebview.api && window.pywebview.api.set_task_status) {
+      const res = await window.pywebview.api.set_task_status(task.id, nextStatus, dateStr, "");
+      if (res && res.ok && res.data) {
+        appData = res.data;
+        renderAll();
+        return;
+      }
+    }
+    await persist();
+    renderAll();
+  }
+
+  async function copyTextToClipboard(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        showToast(L().toastCopied);
+        return;
+      }
+    } catch {}
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast(L().toastCopied); } catch {}
+    ta.remove();
+  }
+
+  function renderSyncBadges() {
+    const t = L();
+    const srcs = syncBoardCache && syncBoardCache.sync && syncBoardCache.sync.sources;
+    const agEl = document.getElementById("ag-sync-count");
+    const dshEl = document.getElementById("dsh-sync-count");
+    if (agEl && srcs && srcs.antigravity) {
+      agEl.textContent = t.syncCountBadge(srcs.antigravity.rules || 0, Boolean(srcs.antigravity.detected));
+    }
+    if (dshEl && srcs && srcs.dsh) {
+      dshEl.textContent = t.syncCountBadge(srcs.dsh.rules || 0, Boolean(srcs.dsh.detected));
+    }
+    const stEl = document.getElementById("skill-targets-status");
+    const instBtn = document.getElementById("btn-install-skill");
+    const targets = (syncBoardCache && syncBoardCache.skill_targets) || [];
+    const detectedTargets = targets.filter(x => x.detected);
+    const anyInstalled = detectedTargets.some(x => x.installed);
+    if (stEl) {
+      stEl.textContent = detectedTargets.length
+        ? detectedTargets.map(x => `${x.label} ${x.installed ? "✓" : "○"}`).join(" · ")
+        : "";
+    }
+    if (instBtn) {
+      instBtn.textContent = anyInstalled ? t.reinstallSkillBtn : t.installSkillBtn;
+    }
+  }
+
+  async function loadSyncBoardInfo() {
+    if (window.pywebview && window.pywebview.api && window.pywebview.api.get_sync_board_info) {
+      try {
+        syncBoardCache = await window.pywebview.api.get_sync_board_info();
+      } catch {}
+    }
+    const cliEl = document.getElementById("agent-cli-snippet");
+    const ibEl = document.getElementById("agent-inbox-snippet");
+    if (syncBoardCache && syncBoardCache.ok) {
+      if (cliEl) cliEl.textContent = syncBoardCache.cli_example || "";
+      if (ibEl) ibEl.textContent = syncBoardCache.inbox_json_example || "";
+      renderSyncBadges();
+    } else {
+      if (cliEl) cliEl.textContent = 'python "<kairo>/kairo_report.py" --title "每日自动备份" --tool Antigravity --status done --summary "备份完成"';
+      if (ibEl) ibEl.textContent = JSON.stringify({ title: "每日自动备份", tool: "Antigravity", status: "done", summary: "备份完成" }, null, 2);
+    }
+  }
 
   function formatDate(d) {
     const y = d.getFullYear();
@@ -2634,7 +3486,10 @@
 
   async function persist() {
     if (window.pywebview && window.pywebview.api) {
-      await window.pywebview.api.save_all(appData);
+      const res = await window.pywebview.api.save_all(appData);
+      if (res && res.ok && res.data) {
+        appData = res.data;
+      }
     }
   }
 
@@ -2645,7 +3500,10 @@
     const info = getDayInfo(tStr);
     const dayTasks = info ? info.tasks : [];
     const ltTasks = getMatchingLongTermTasks(tStr);
-    const doneCount = dayTasks.filter(x => x.done).length + ltTasks.filter(lt => isLtDoneOnDate(lt, tStr)).length;
+    const doneCount = dayTasks.filter(x => getTaskStatus(x) === "done").length + ltTasks.filter(lt => isLtDoneOnDate(lt, tStr)).length;
+    const failedTasks = dayTasks.filter(x => getTaskStatus(x) === "failed");
+    const runningTask = dayTasks.find(x => getTaskStatus(x) === "running");
+    const overdueTasks = dayTasks.filter(x => isTaskOverdue(x, tStr));
     const total = dayTasks.length + ltTasks.length;
 
     document.getElementById("pill-date").textContent =
@@ -2656,7 +3514,14 @@
     const badge = document.getElementById("pill-badge");
     badge.className = "pill-badge";
 
-    const nextPending = dayTasks.find(x => !x.done) || ltTasks.find(lt => !isLtDoneOnDate(lt, tStr));
+    const sortedToday = [...dayTasks].sort((a, b) => {
+      const ta = getTaskTime(a), tb = getTaskTime(b);
+      if (ta && tb) return ta.localeCompare(tb);
+      if (ta) return -1;
+      if (tb) return 1;
+      return 0;
+    });
+    const nextPending = sortedToday.find(x => getTaskStatus(x) !== "done") || ltTasks.find(lt => !isLtDoneOnDate(lt, tStr));
     if (total === 0) {
       const upcoming = Object.keys(appData.days).filter(k => k > tStr && (appData.days[k].tasks || []).length > 0).sort()[0];
       if (upcoming) {
@@ -2668,6 +3533,22 @@
         document.getElementById("pill-task").textContent = t.pillNoTask;
       }
       badge.textContent = t.pillFree;
+    } else if (failedTasks.length > 0) {
+      dot.classList.add("failed");
+      badge.classList.add("has-failed");
+      badge.textContent = `×${failedTasks.length} · ${doneCount}/${total}`;
+      document.getElementById("pill-task").textContent = t.pillFailed(failedTasks.length, failedTasks[0].title);
+    } else if (runningTask) {
+      dot.classList.add("running");
+      badge.textContent = `${doneCount}/${total}`;
+      document.getElementById("pill-task").textContent = t.pillRunning(runningTask.title);
+    } else if (overdueTasks.length > 0) {
+      dot.classList.add("overdue");
+      badge.classList.add("has-overdue");
+      badge.textContent = `○${overdueTasks.length} · ${doneCount}/${total}`;
+      const nextTm = nextPending ? getTaskTime(nextPending) : "";
+      const nextLabel = nextPending ? (nextTm ? `${nextTm} ${nextPending.title}` : nextPending.title) : ((info && info.title) || t.appName);
+      document.getElementById("pill-task").textContent = nextLabel;
     } else if (doneCount === total) {
       dot.classList.add("done");
       badge.classList.add("all-done");
@@ -2676,7 +3557,9 @@
     } else {
       if (info && info.tag_type === "exam") dot.classList.add("exam");
       badge.textContent = `${doneCount}/${total}`;
-      document.getElementById("pill-task").textContent = nextPending ? nextPending.title : ((info && info.title) || t.appName);
+      const nextTm = nextPending ? getTaskTime(nextPending) : "";
+      const nextLabel = nextPending ? (nextTm ? `${nextTm} ${nextPending.title}` : nextPending.title) : ((info && info.title) || t.appName);
+      document.getElementById("pill-task").textContent = nextLabel;
     }
   }
 
@@ -2808,20 +3691,54 @@
     }
   }
 
-  async function postponeTask(taskIdx, targetDate) {
-    const t = L();
-    if (!targetDate || targetDate === selectedDate) {
-      return showToast(t.toastDiffDate);
+  function computeShiftedDateTime(dateStr, timeStr, deltaMinutes) {
+    let baseH, baseM;
+    if (timeStr && /^([01]\d|2[0-3]):[0-5]\d$/.test(timeStr)) {
+      [baseH, baseM] = timeStr.split(":").map(Number);
+    } else {
+      const now = new Date();
+      baseH = now.getHours();
+      baseM = now.getMinutes();
     }
+    const baseDate = parseDate(dateStr);
+    baseDate.setHours(baseH, baseM, 0, 0);
+    baseDate.setMinutes(baseDate.getMinutes() + deltaMinutes);
+    const newDate = formatDate(baseDate);
+    const newTime = `${String(baseDate.getHours()).padStart(2, "0")}:${String(baseDate.getMinutes()).padStart(2, "0")}`;
+    return { date: newDate, time: newTime };
+  }
+
+  async function rescheduleTask(taskIdx, targetDate, targetTime = null) {
+    const t = L();
     const srcDay = getDayInfo(selectedDate);
     if (!srcDay || !srcDay.tasks[taskIdx]) return;
-    const [moved] = srcDay.tasks.splice(taskIdx, 1);
-    const dstDay = ensureDay(targetDate);
-    dstDay.tasks.push(moved);
+    const task = srcDay.tasks[taskIdx];
+    const prevTime = getTaskTime(task);
+    const nextDate = targetDate || selectedDate;
+    const nextTime = targetTime !== null ? targetTime : prevTime;
+
+    if (nextDate === selectedDate && nextTime === prevTime) {
+      return showToast(t.toastDiffDate);
+    }
+
+    task.time = nextTime;
+    if (task.agent && typeof task.agent === "object") {
+      task.agent.scheduled_time = nextTime;
+    }
+
+    if (nextDate !== selectedDate) {
+      const [moved] = srcDay.tasks.splice(taskIdx, 1);
+      const dstDay = ensureDay(nextDate);
+      dstDay.tasks.push(moved);
+    }
     postponeTaskId = null;
     await persist();
     renderAll();
-    showToast(t.toastPostponed(targetDate), () => selectDate(targetDate));
+    if (nextDate !== selectedDate) {
+      showToast(t.toastRescheduled(nextDate, nextTime), () => selectDate(nextDate));
+    } else {
+      showToast(t.toastRescheduled(nextDate, nextTime));
+    }
   }
 
   function renderDayDetail() {
@@ -2835,26 +3752,67 @@
     tagEl.className = "day-tag" + (info && info.tag_type ? ` ${info.tag_type}` : "");
 
     const titleInp = document.getElementById("day-title-input");
-    titleInp.value = info && info.title ? info.title : "";
+    if (document.activeElement !== titleInp) {
+      titleInp.value = info && info.title ? info.title : "";
+    }
     titleInp.placeholder = t.dayPlaceholder(dateNice);
 
     const tasks = info ? info.tasks : [];
     const matchedLt = getMatchingLongTermTasks(selectedDate);
-    const done = tasks.filter(x => x.done).length + matchedLt.filter(lt => isLtDoneOnDate(lt, selectedDate)).length;
+    const done = tasks.filter(x => getTaskStatus(x) === "done").length + matchedLt.filter(lt => isLtDoneOnDate(lt, selectedDate)).length;
     const total = tasks.length + matchedLt.length;
     const pct = total ? Math.round((done / total) * 100) : 0;
     document.getElementById("progress-text").textContent = t.doneProgress(done, total);
     document.getElementById("progress-fill").style.width = `${pct}%`;
 
     const listEl = document.getElementById("tasks-list");
+    const filterBar = document.getElementById("task-filter-bar");
+    const prevListScroll = listEl.scrollTop;
     listEl.innerHTML = "";
     if (total === 0) {
+      filterBar.classList.remove("show");
+      filterBar.innerHTML = "";
       listEl.innerHTML = `<div class="empty-state">${t.emptyDay(dateNice)}</div>`;
       return;
     }
 
+    const isTaskAgent = (tk) => tk.source === "agent" || Boolean(tk.agent && (tk.agent.agent_name || tk.agent.sync_source));
+    const cntAgent = tasks.filter(isTaskAgent).length;
+    const cntManual = tasks.length - cntAgent + matchedLt.length;
+    const cntFailed = tasks.filter(x => getTaskStatus(x) === "failed").length;
+    const cntOverdue = tasks.filter(x => isTaskOverdue(x, selectedDate)).length;
+    if (cntAgent > 0 || cntFailed > 0 || cntOverdue > 0) {
+      filterBar.classList.add("show");
+      filterBar.innerHTML = "";
+      const filterDefs = [
+        { key: "all", label: `${t.filterAll} ${total}` },
+        { key: "manual", label: `${t.filterManual} ${cntManual}` },
+        { key: "agent", label: `${t.filterAgent} ${cntAgent}` },
+      ];
+      if (cntOverdue > 0 || taskFilter === "overdue") {
+        filterDefs.push({ key: "overdue", label: `○ ${t.filterOverdue}${cntOverdue ? " " + cntOverdue : ""}`, overdue: cntOverdue > 0 });
+      }
+      filterDefs.push({ key: "failed", label: `${t.filterFailed}${cntFailed ? " " + cntFailed : ""}`, fail: cntFailed > 0 });
+      filterDefs.forEach(fd => {
+        const fb = document.createElement("button");
+        fb.type = "button";
+        fb.className = "filter-pill" + (taskFilter === fd.key ? " active" : "") + (fd.fail ? " has-fail" : "") + (fd.overdue ? " has-overdue" : "");
+        fb.textContent = fd.label;
+        fb.onclick = () => {
+          taskFilter = fd.key;
+          renderDayDetail();
+        };
+        filterBar.appendChild(fb);
+      });
+    } else {
+      taskFilter = "all";
+      filterBar.classList.remove("show");
+      filterBar.innerHTML = "";
+    }
+
+    const visibleLt = (taskFilter === "all" || taskFilter === "manual") ? matchedLt : [];
     // Render matched long-term tasks for this date (with independent per-day completion!)
-    matchedLt.forEach((lt) => {
+    visibleLt.forEach((lt) => {
       const dayDone = isLtDoneOnDate(lt, selectedDate);
       const card = document.createElement("div");
       card.className = "task-card from-lt" + (dayDone ? " done" : "");
@@ -2922,94 +3880,383 @@
       listEl.appendChild(card);
     });
 
-    tasks.forEach((task, idx) => {
+    const indexedTasks = tasks
+      .map((task, origIdx) => ({ task, origIdx, tm: getTaskTime(task) }))
+      .filter(({ task }) => {
+        if (taskFilter === "agent") return isTaskAgent(task);
+        if (taskFilter === "manual") return !isTaskAgent(task);
+        if (taskFilter === "overdue") return isTaskOverdue(task, selectedDate);
+        if (taskFilter === "failed") return getTaskStatus(task) === "failed";
+        return true;
+      });
+    indexedTasks.sort((a, b) => {
+      if (a.tm && b.tm) return a.tm.localeCompare(b.tm) || (a.origIdx - b.origIdx);
+      if (a.tm) return -1;
+      if (b.tm) return 1;
+      return a.origIdx - b.origIdx;
+    });
+
+    if (visibleLt.length === 0 && indexedTasks.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">${t.emptyFiltered}</div>`;
+      return;
+    }
+
+    indexedTasks.forEach(({ task, origIdx: idx, tm }) => {
+      const st = getTaskStatus(task);
+      const overdue = isTaskOverdue(task, selectedDate);
+      const isAgent = isTaskAgent(task);
+      const lr = task.last_run && typeof task.last_run === "object" ? task.last_run : null;
+
       const card = document.createElement("div");
-      card.className = "task-card" + (task.done ? " done" : "");
+      card.className = "task-card" + (st !== "pending" ? ` ${st}` : (overdue ? " overdue" : ""));
 
       const top = document.createElement("div");
       top.className = "task-top";
 
       const chk = document.createElement("div");
-      chk.className = "chk" + (task.done ? " checked" : "");
-      chk.textContent = "✓";
+      chk.className = "chk" + (st === "done" ? " checked" : (st !== "pending" ? ` ${st}` : (overdue ? " overdue" : "")));
+      chk.title = t.chkHintTip;
+      if (st === "done") chk.textContent = "✓";
+      else if (st === "failed") chk.textContent = "×";
+      else if (st === "running") chk.innerHTML = `<span class="chk-spin">⟳</span>`;
+      else if (overdue) chk.textContent = "○";
+      else chk.textContent = "✓";
+
+      // Left-click preserves instant V1 toggle: done <-> pending (failed -> done)
       chk.onclick = async () => {
-        task.done = !task.done;
-        await persist();
-        renderAll();
+        const nextSt = st === "done" ? "pending" : "done";
+        await updateTaskStatus(task, selectedDate, nextSt);
+      };
+      // Right-click toggles failed (×) <-> pending for any task
+      chk.oncontextmenu = async (e) => {
+        e.preventDefault();
+        const nextSt = st === "failed" ? "pending" : "failed";
+        await updateTaskStatus(task, selectedDate, nextSt);
       };
 
       const body = document.createElement("div");
       body.className = "task-body";
-      const ttl = document.createElement("div");
+
+      const titleRow = document.createElement("div");
+      titleRow.className = "task-title-row";
+      if (tm) {
+        const tchip = document.createElement("span");
+        tchip.className = "time-chip";
+        tchip.textContent = tm;
+        titleRow.appendChild(tchip);
+      }
+      const ttl = document.createElement("span");
       ttl.className = "task-title";
       ttl.textContent = task.title;
-      body.appendChild(ttl);
+      titleRow.appendChild(ttl);
+
+      if (isAgent) {
+        const ag = task.agent || {};
+        const achip = document.createElement("span");
+        const isSynced = Boolean(ag.sync_source);
+        achip.className = isSynced ? "sync-chip" : "agent-chip";
+        const namePart = ag.agent_name || "Agent";
+        const cadPart = ag.cadence ? ` · ${ag.cadence}` : "";
+        achip.textContent = `${isSynced ? "🔄" : "🤖"} ${namePart}${cadPart}`;
+        titleRow.appendChild(achip);
+      }
+      body.appendChild(titleRow);
+
       if (task.note) {
         const nt = document.createElement("div");
         nt.className = "task-note";
         nt.textContent = task.note;
         body.appendChild(nt);
       }
+      if (lr && lr.summary) {
+        const sumEl = document.createElement("div");
+        sumEl.className = "task-run-summary";
+        const tsShort = (lr.finished_at || lr.started_at || "").slice(11, 16);
+        const icon = st === "failed" ? "×" : (st === "running" ? "⟳" : "✓");
+        const prefix = tsShort ? `${icon} ${tsShort} · ` : `${icon} `;
+        const codeTxt = (lr.exit_code !== null && lr.exit_code !== undefined && lr.exit_code !== 0) ? ` [exit ${lr.exit_code}]` : "";
+        sumEl.textContent = `${prefix}${lr.summary}${codeTxt}`;
+        sumEl.title = t.viewLog;
+        sumEl.onclick = () => {
+          if (expandedLogIds.has(task.id)) expandedLogIds.delete(task.id);
+          else expandedLogIds.add(task.id);
+          renderDayDetail();
+        };
+        body.appendChild(sumEl);
+      }
 
       const actions = document.createElement("div");
       actions.className = "task-actions";
 
+      if (lr) {
+        const logOpen = expandedLogIds.has(task.id);
+        const logBtn = document.createElement("button");
+        logBtn.className = "mini-act-btn";
+        logBtn.textContent = logOpen ? t.hideLog : t.viewLog;
+        logBtn.onclick = () => {
+          if (expandedLogIds.has(task.id)) expandedLogIds.delete(task.id);
+          else expandedLogIds.add(task.id);
+          renderDayDetail();
+        };
+        actions.appendChild(logBtn);
+      }
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "mini-act-btn";
+      editBtn.textContent = t.editBtn;
+      editBtn.onclick = () => openEditDailyTask(task);
+
+      const advBtn = document.createElement("button");
+      advBtn.className = "mini-act-btn" + (postponeTaskId === task.id && rescheduleDir === "advance" ? " active" : "");
+      advBtn.textContent = t.advance;
+      advBtn.onclick = () => {
+        if (postponeTaskId === task.id && rescheduleDir === "advance") {
+          postponeTaskId = null;
+        } else {
+          postponeTaskId = task.id;
+          rescheduleDir = "advance";
+          rescheduleCalMonth = parseDate(selectedDate);
+        }
+        renderDayDetail();
+      };
+
       const postponeBtn = document.createElement("button");
-      postponeBtn.className = "mini-act-btn";
-      postponeBtn.title = t.postpone;
+      postponeBtn.className = "mini-act-btn" + (postponeTaskId === task.id && rescheduleDir === "postpone" ? " active" : "");
       postponeBtn.textContent = t.postpone;
       postponeBtn.onclick = () => {
-        postponeTaskId = postponeTaskId === task.id ? null : task.id;
+        if (postponeTaskId === task.id && rescheduleDir === "postpone") {
+          postponeTaskId = null;
+        } else {
+          postponeTaskId = task.id;
+          rescheduleDir = "postpone";
+          rescheduleCalMonth = parseDate(selectedDate);
+        }
         renderDayDetail();
+      };
+
+      const failBtn = document.createElement("button");
+      failBtn.className = "mini-act-btn fail-btn" + (st === "failed" ? " active" : "");
+      failBtn.title = st === "failed" ? t.clearFailTip : t.markFailTip;
+      failBtn.textContent = t.failBtnText;
+      failBtn.onclick = async () => {
+        const nextSt = st === "failed" ? "pending" : "failed";
+        await updateTaskStatus(task, selectedDate, nextSt);
       };
 
       const del = document.createElement("button");
       del.className = "mini-act-btn del";
-      del.title = "×";
-      del.textContent = "×";
+      del.title = t.delTaskTip;
+      del.textContent = t.delBtnText;
       del.onclick = async () => {
         info.tasks.splice(idx, 1);
         if (postponeTaskId === task.id) postponeTaskId = null;
+        expandedLogIds.delete(task.id);
         await persist();
         renderAll();
+        showToast(t.toastDeletedTask);
       };
 
-      actions.append(postponeBtn, del);
-      top.append(chk, body, actions);
-      card.appendChild(top);
+      actions.append(advBtn, postponeBtn, editBtn, failBtn, del);
+      top.append(chk, body);
+      card.append(top, actions);
 
-      // Inline postpone bar when active
+      // Expandable Agent Run Log Drawer
+      if (lr && expandedLogIds.has(task.id)) {
+        const drawerEl = document.createElement("div");
+        drawerEl.className = "run-log-drawer";
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "run-log-meta";
+        const stLabel = (t.stLabels && t.stLabels[st]) || st;
+        const durTxt = typeof lr.duration_ms === "number" ? `${(lr.duration_ms / 1000).toFixed(1)}s` : "";
+        const tsTxt = (lr.finished_at || lr.started_at || "").replace("T", " ").slice(0, 19);
+        const byTxt = lr.triggered_by ? ` · ${lr.triggered_by}` : "";
+        const leftMeta = document.createElement("span");
+        leftMeta.textContent = [stLabel, durTxt, tsTxt].filter(Boolean).join(" · ") + byTxt;
+        metaEl.appendChild(leftMeta);
+
+        if (lr.log_file) {
+          const openLogBtn = document.createElement("button");
+          openLogBtn.className = "mini-act-btn";
+          openLogBtn.textContent = t.openFullLog;
+          openLogBtn.onclick = async () => {
+            if (window.pywebview && window.pywebview.api && window.pywebview.api.open_task_log) {
+              const res = await window.pywebview.api.open_task_log(lr.log_file);
+              if (res && !res.ok) showToast(res.message || "Error");
+            }
+          };
+          metaEl.appendChild(openLogBtn);
+        }
+        drawerEl.appendChild(metaEl);
+
+        if (lr.log_excerpt) {
+          const pre = document.createElement("pre");
+          pre.className = "run-log-pre";
+          pre.textContent = lr.log_excerpt;
+          drawerEl.appendChild(pre);
+        }
+        card.appendChild(drawerEl);
+      }
+
+      // Inline Advance / Postpone Panel (±N hr M min, ±N days, Month Calendar)
       if (postponeTaskId === task.id) {
-        const pbar = document.createElement("div");
-        pbar.className = "postpone-bar";
+        const sign = rescheduleDir === "advance" ? -1 : 1;
+        const signChar = sign < 0 ? "-" : "+";
+        const panel = document.createElement("div");
+        panel.className = "resched-panel";
 
-        const quickOpts = [
-          { label: t.plusDay(1), delta: 1 },
-          { label: t.plusDay(2), delta: 2 },
-          { label: t.plusDay(7), delta: 7 },
-        ];
-        quickOpts.forEach(opt => {
+        // Direction switcher tabs
+        const dirTabs = document.createElement("div");
+        dirTabs.className = "resched-dir-tabs";
+        const tabAdv = document.createElement("button");
+        tabAdv.type = "button";
+        tabAdv.className = "sched-tab" + (rescheduleDir === "advance" ? " active" : "");
+        tabAdv.textContent = t.advanceTab;
+        tabAdv.onclick = () => { rescheduleDir = "advance"; renderDayDetail(); };
+        const tabPost = document.createElement("button");
+        tabPost.type = "button";
+        tabPost.className = "sched-tab" + (rescheduleDir === "postpone" ? " active" : "");
+        tabPost.textContent = t.postponeTab;
+        tabPost.onclick = () => { rescheduleDir = "postpone"; renderDayDetail(); };
+        dirTabs.append(tabAdv, tabPost);
+        panel.appendChild(dirTabs);
+
+        // Row 1: ± N hours M minutes
+        const hmRow = document.createElement("div");
+        hmRow.className = "resched-row";
+        const hmSign = document.createElement("span");
+        hmSign.style.fontWeight = "700";
+        hmSign.textContent = signChar;
+        const inpH = document.createElement("input");
+        inpH.type = "number";
+        inpH.min = "0";
+        inpH.max = "999";
+        inpH.value = "0";
+        inpH.className = "num-input";
+        const lblH = document.createElement("span");
+        lblH.textContent = t.unitHour;
+        const inpM = document.createElement("input");
+        inpM.type = "number";
+        inpM.min = "0";
+        inpM.max = "59";
+        inpM.value = "30";
+        inpM.className = "num-input";
+        const lblM = document.createElement("span");
+        lblM.textContent = t.unitMin;
+        const applyHmBtn = document.createElement("button");
+        applyHmBtn.type = "button";
+        applyHmBtn.className = "primary-btn";
+        applyHmBtn.style.padding = "2.5px 9px";
+        applyHmBtn.style.fontSize = "10.8px";
+        applyHmBtn.textContent = t.applyBtn;
+        applyHmBtn.onclick = () => {
+          const h = Math.max(0, parseInt(inpH.value || "0", 10) || 0);
+          const m = Math.max(0, parseInt(inpM.value || "0", 10) || 0);
+          const totalMin = h * 60 + m;
+          if (totalMin <= 0) return showToast(t.toastNeedShift);
+          const next = computeShiftedDateTime(selectedDate, tm, sign * totalMin);
+          rescheduleTask(idx, next.date, next.time);
+        };
+        hmRow.append(hmSign, inpH, lblH, inpM, lblM, applyHmBtn);
+        panel.appendChild(hmRow);
+
+        // Row 2: ± N days (+ quick buttons)
+        const dRow = document.createElement("div");
+        dRow.className = "resched-row";
+        const dSign = document.createElement("span");
+        dSign.style.fontWeight = "700";
+        dSign.textContent = signChar;
+        const inpD = document.createElement("input");
+        inpD.type = "number";
+        inpD.min = "1";
+        inpD.max = "3650";
+        inpD.value = "1";
+        inpD.className = "num-input";
+        const lblD = document.createElement("span");
+        lblD.textContent = t.unitDay;
+        const applyDBtn = document.createElement("button");
+        applyDBtn.type = "button";
+        applyDBtn.className = "primary-btn";
+        applyDBtn.style.padding = "2.5px 9px";
+        applyDBtn.style.fontSize = "10.8px";
+        applyDBtn.textContent = t.applyBtn;
+        applyDBtn.onclick = () => {
+          const nd = Math.max(0, parseInt(inpD.value || "0", 10) || 0);
+          if (nd <= 0) return showToast(t.toastNeedShift);
+          rescheduleTask(idx, addDays(selectedDate, sign * nd), tm);
+        };
+        dRow.append(dSign, inpD, lblD, applyDBtn);
+        [1, 3, 7].forEach(n => {
           const qb = document.createElement("button");
+          qb.type = "button";
           qb.className = "mini-act-btn";
-          qb.textContent = opt.label;
-          qb.onclick = () => postponeTask(idx, addDays(selectedDate, opt.delta));
-          pbar.appendChild(qb);
+          qb.textContent = `${signChar}${n}${t.unitDay}`;
+          qb.onclick = () => rescheduleTask(idx, addDays(selectedDate, sign * n), tm);
+          dRow.appendChild(qb);
         });
+        panel.appendChild(dRow);
 
-        const dateInp = document.createElement("input");
-        dateInp.type = "date";
-        dateInp.className = "date-input";
-        dateInp.value = addDays(selectedDate, 1);
+        // Row 3: Interactive Month Calendar picker
+        const calWrap = document.createElement("div");
+        calWrap.className = "resched-cal-wrap";
+        const calHead = document.createElement("div");
+        calHead.className = "multi-cal-head";
+        const y = rescheduleCalMonth.getFullYear();
+        const m = rescheduleCalMonth.getMonth();
+        const prevBtn = document.createElement("button");
+        prevBtn.type = "button";
+        prevBtn.className = "icon-btn";
+        prevBtn.style.padding = "1px 7px";
+        prevBtn.textContent = "‹";
+        prevBtn.onclick = () => {
+          rescheduleCalMonth = new Date(y, m - 1, 1);
+          renderDayDetail();
+        };
+        const calLbl = document.createElement("span");
+        calLbl.textContent = t.formatMonth(y, m + 1);
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "icon-btn";
+        nextBtn.style.padding = "1px 7px";
+        nextBtn.textContent = "›";
+        nextBtn.onclick = () => {
+          rescheduleCalMonth = new Date(y, m + 1, 1);
+          renderDayDetail();
+        };
+        calHead.append(prevBtn, calLbl, nextBtn);
 
-        const confirmBtn = document.createElement("button");
-        confirmBtn.className = "primary-btn";
-        confirmBtn.style.padding = "3px 9px";
-        confirmBtn.style.fontSize = "11px";
-        confirmBtn.textContent = t.confirm;
-        confirmBtn.onclick = () => postponeTask(idx, dateInp.value);
+        const wkRow = document.createElement("div");
+        wkRow.className = "month-weekdays";
+        wkRow.innerHTML = t.monStart.map(w => `<span>${w}</span>`).join("");
 
-        pbar.append(dateInp, confirmBtn);
-        card.appendChild(pbar);
+        const grid = document.createElement("div");
+        grid.className = "multi-cal-grid";
+        const first = new Date(y, m, 1);
+        const offset = (first.getDay() + 6) % 7;
+        const start = new Date(y, m, 1 - offset);
+        for (let i = 0; i < 42; i++) {
+          const cd = new Date(start);
+          cd.setDate(start.getDate() + i);
+          const ds = formatDate(cd);
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "mc-day";
+          if (cd.getMonth() !== m) cell.classList.add("other");
+          if (ds === selectedDate) cell.classList.add("cur-origin");
+          const isDisallowed =
+            (rescheduleDir === "advance" && ds >= selectedDate) ||
+            (rescheduleDir === "postpone" && ds <= selectedDate);
+          if (isDisallowed) cell.classList.add("disabled");
+          cell.textContent = String(cd.getDate());
+          cell.onclick = () => {
+            if (!isDisallowed) rescheduleTask(idx, ds, tm);
+          };
+          grid.appendChild(cell);
+        }
+
+        calWrap.append(calHead, wkRow, grid);
+        panel.appendChild(calWrap);
+        card.appendChild(panel);
       }
 
       if (task.links && task.links.length > 0) {
@@ -3035,6 +4282,7 @@
 
       listEl.appendChild(card);
     });
+    listEl.scrollTop = prevListScroll;
   }
 
   function renderPin() {
@@ -3126,8 +4374,14 @@
 
   function resetAddDrawerForm() {
     editingLtId = null;
+    editingTaskId = null;
+    addAgentOpen = false;
     document.getElementById("inp-title").value = "";
     document.getElementById("inp-note").value = "";
+    document.getElementById("inp-task-time").value = "";
+    document.getElementById("inp-agent-name").value = "";
+    document.getElementById("daily-agent-box").classList.remove("show");
+    document.getElementById("btn-toggle-agent-fields").classList.remove("active");
     document.getElementById("inp-lt-start").value = "";
     document.getElementById("inp-lt-end").value = "";
     document.getElementById("inp-url").value = "";
@@ -3137,6 +4391,27 @@
     draftPickedDates = new Set();
     mcViewMonth = parseDate(selectedDate);
     renderDraftLinks();
+  }
+
+  function openEditDailyTask(task) {
+    resetAddDrawerForm();
+    editingTaskId = task.id;
+    setAddMode("daily");
+    document.getElementById("inp-title").value = task.title || "";
+    document.getElementById("inp-note").value = task.note || "";
+    document.getElementById("inp-task-time").value = getTaskTime(task);
+    draftLinks = Array.isArray(task.links) ? task.links.map(x => ({ ...x })) : [];
+    const ag = task.agent && typeof task.agent === "object" ? task.agent : null;
+    const isAg = task.source === "agent" || Boolean(ag && (ag.agent_name || ag.sync_source));
+    if (isAg) {
+      addAgentOpen = true;
+      document.getElementById("inp-agent-name").value = (ag && ag.agent_name) || "";
+      document.getElementById("daily-agent-box").classList.add("show");
+      document.getElementById("btn-toggle-agent-fields").classList.add("active");
+    }
+    renderDraftLinks();
+    document.getElementById("add-drawer").classList.add("open");
+    document.getElementById("inp-title").focus();
   }
 
   function openEditLongTerm(task) {
@@ -3161,6 +4436,8 @@
     document.getElementById("btn-mode-daily").classList.toggle("active", addTargetMode === "daily");
     document.getElementById("btn-mode-lt").classList.toggle("active", addTargetMode === "long_term");
     document.getElementById("lt-deadline-row").classList.toggle("show", addTargetMode === "long_term");
+    document.getElementById("daily-time-row").style.display = addTargetMode === "daily" ? "flex" : "none";
+    document.getElementById("daily-agent-box").classList.toggle("show", addTargetMode === "daily" && addAgentOpen);
     if (addTargetMode === "long_term") {
       setLtScheduleType(ltScheduleType);
     }
@@ -3326,6 +4603,9 @@
     document.querySelectorAll(".settings-pane").forEach(p => {
       p.classList.toggle("active", p.id === `spane-${paneName}`);
     });
+    if (paneName === "agent") {
+      loadSyncBoardInfo();
+    }
   }
 
   function openCloseModal(show) {
@@ -3338,10 +4618,18 @@
     if (window.pywebview && window.pywebview.api && window.pywebview.api.update_settings) {
       const res = await window.pywebview.api.update_settings(patch);
       if (res) {
-        if (typeof res.auto_start === "boolean") appData.meta.auto_start = res.auto_start;
-        if (typeof res.always_on_top === "boolean") appData.meta.always_on_top = res.always_on_top;
-        if (res.language) appData.meta.language = res.language;
-        if (res.close_action) appData.meta.close_action = res.close_action;
+        if (res.data && res.data.days) {
+          appData = res.data;
+        } else {
+          if (typeof res.auto_start === "boolean") appData.meta.auto_start = res.auto_start;
+          if (typeof res.always_on_top === "boolean") appData.meta.always_on_top = res.always_on_top;
+          if (res.sync_sources && typeof res.sync_sources === "object") appData.meta.sync_sources = res.sync_sources;
+          if (res.language) appData.meta.language = res.language;
+          if (res.close_action) appData.meta.close_action = res.close_action;
+        }
+        if (res.sync && syncBoardCache) {
+          syncBoardCache.sync = res.sync;
+        }
       }
       renderAll();
       return res;
@@ -3394,6 +4682,14 @@
   window.__islandOpenSettings = async () => {
     await setExpanded(true);
     openSettingsDrawer(true);
+  };
+  window.__islandOnExternalData = (freshData) => {
+    if (!freshData || typeof freshData !== "object" || !freshData.days) return;
+    appData = freshData;
+    renderAll();
+    if (isExpanded && !inSettingsView) {
+      showToast(L().toastExternalSync);
+    }
   };
 
   function renderDraftLinks() {
@@ -3522,6 +4818,75 @@
     });
     document.getElementById("btn-settings-open-folder").onclick = () => {
       if (window.pywebview && window.pywebview.api) window.pywebview.api.open_data_folder();
+    };
+    const toggleSyncSource = async (key) => {
+      const cur = (appData.meta && appData.meta.sync_sources) || { antigravity: true, dsh: true, inbox: true };
+      const nextMap = { ...cur, [key]: !(cur[key] !== false) };
+      await saveSettingPatch({ sync_sources: nextMap });
+      await loadSyncBoardInfo();
+    };
+    document.getElementById("btn-sync-ag").onclick = () => toggleSyncSource("antigravity");
+    document.getElementById("btn-sync-dsh").onclick = () => toggleSyncSource("dsh");
+    document.getElementById("btn-sync-inbox").onclick = () => toggleSyncSource("inbox");
+    document.getElementById("btn-sync-now").onclick = async () => {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.sync_sources_now) {
+        const res = await window.pywebview.api.sync_sources_now();
+        if (res && res.ok) {
+          if (res.data && res.data.days) appData = res.data;
+          if (res.sync && syncBoardCache) syncBoardCache.sync = res.sync;
+          renderAll();
+          await loadSyncBoardInfo();
+          const s = res.sync || {};
+          const ib = s.inbox || {};
+          showToast(L().toastSynced(s.added || 0, s.updated || 0, ib.ingested || 0));
+          return;
+        }
+      }
+      showToast(L().toastSynced(0, 0, 0));
+    };
+    document.getElementById("btn-open-inbox").onclick = () => {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.open_inbox_folder) {
+        window.pywebview.api.open_inbox_folder();
+      }
+    };
+    document.getElementById("btn-open-skill").onclick = () => {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.open_skill_folder) {
+        window.pywebview.api.open_skill_folder();
+      }
+    };
+    document.getElementById("btn-install-skill").onclick = async () => {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.install_agent_skill) {
+        const res = await window.pywebview.api.install_agent_skill();
+        await loadSyncBoardInfo();
+        if (res && res.ok) {
+          showToast(L().toastSkillInstalled(res.installed_to || []));
+        } else {
+          showToast((res && res.error) || "Install failed");
+        }
+      }
+    };
+    document.getElementById("btn-copy-prompt").onclick = async () => {
+      if (!syncBoardCache) await loadSyncBoardInfo();
+      const lang = (appData.meta && appData.meta.language) || "zh-CN";
+      const tmpls = (syncBoardCache && syncBoardCache.prompt_templates) || {};
+      const txt = tmpls[lang] || tmpls["zh-CN"] || "";
+      if (txt) copyTextToClipboard(txt);
+    };
+    document.getElementById("btn-copy-cli").onclick = () => {
+      const txt = document.getElementById("agent-cli-snippet").textContent || "";
+      if (txt) copyTextToClipboard(txt);
+    };
+    document.getElementById("btn-copy-inbox-json").onclick = () => {
+      const txt = document.getElementById("agent-inbox-snippet").textContent || "";
+      if (txt) copyTextToClipboard(txt);
+    };
+    document.getElementById("btn-toggle-agent-fields").onclick = () => {
+      addAgentOpen = !addAgentOpen;
+      document.getElementById("daily-agent-box").classList.toggle("show", addAgentOpen);
+      document.getElementById("btn-toggle-agent-fields").classList.toggle("active", addAgentOpen);
+    };
+    document.getElementById("btn-clear-task-time").onclick = () => {
+      document.getElementById("inp-task-time").value = "";
     };
 
     document.querySelectorAll("#color-swatches .swatch").forEach(sw => {
@@ -3785,19 +5150,56 @@
         appData.meta.long_term_open = true;
       } else {
         const day = ensureDay(selectedDate);
-        day.tasks.push({
-          id: "t-" + Date.now(),
-          title,
-          note,
-          done: false,
-          links: [...draftLinks],
-        });
+        const taskTime = document.getElementById("inp-task-time").value.trim();
+        const agName = document.getElementById("inp-agent-name").value.trim();
+        const isAg = addAgentOpen || Boolean(agName);
+
+        const buildPayload = (existing = null) => {
+          const base = existing ? { ...existing } : {
+            id: (isAg ? "ag-" : "t-") + Date.now(),
+            done: false,
+            status: "pending",
+          };
+          base.title = title;
+          base.note = note;
+          base.time = taskTime;
+          base.source = isAg ? "agent" : "manual";
+          base.links = [...draftLinks];
+          if (isAg) {
+            const prevAg = (existing && existing.agent && typeof existing.agent === "object") ? existing.agent : {};
+            base.agent = {
+              ...prevAg,
+              agent_name: agName || prevAg.agent_name || "Agent",
+              scheduled_time: taskTime,
+            };
+          } else {
+            delete base.agent;
+          }
+          return base;
+        };
+
+        if (editingTaskId) {
+          const existing = day.tasks.find(x => x.id === editingTaskId);
+          if (existing) {
+            Object.assign(existing, buildPayload(existing));
+            if (!isAg) delete existing.agent;
+            wasEdit = true;
+          } else {
+            day.tasks.push(buildPayload(null));
+          }
+        } else {
+          day.tasks.push(buildPayload(null));
+        }
       }
       await persist();
       resetAddDrawerForm();
       drawer.classList.remove("open");
       renderAll();
-      showToast(addTargetMode === "long_term" ? (wasEdit ? L().toastUpdatedLt : L().toastSavedLt) : L().toastSavedTo(selectedDate));
+      showToast(
+        addTargetMode === "long_term"
+          ? (wasEdit ? L().toastUpdatedLt : L().toastSavedLt)
+          : (wasEdit ? L().toastUpdatedTask : L().toastSavedTo(selectedDate))
+      );
     };
 
     document.getElementById("btn-open-folder").onclick = () => {
@@ -3817,12 +5219,26 @@
     });
   }
 
+  let lastClockKey = "";
+  function startOverdueClock() {
+    lastClockKey = `${todayStr()} ${nowHHMM()}`;
+    setInterval(() => {
+      const curKey = `${todayStr()} ${nowHHMM()}`;
+      if (curKey !== lastClockKey) {
+        lastClockKey = curKey;
+        renderPill();
+        if (isExpanded && !inSettingsView) renderDayDetail();
+      }
+    }, 30000);
+  }
+
   async function init() {
     bindEvents();
     if (window.pywebview && window.pywebview.api) {
       appData = await window.pywebview.api.get_data();
     }
     renderAll();
+    startOverdueClock();
   }
 
   window.addEventListener("pywebviewready", init);

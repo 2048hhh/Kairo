@@ -51,7 +51,9 @@ os.environ.setdefault(
 
 import webview
 
-from default_schedule import build_default_schedule
+import kairo_store as store
+import kairo_sync
+import install as kairo_installer
 
 APP_DIR = Path(__file__).resolve().parent
 DATA_FILE = APP_DIR / "schedule_data.json"
@@ -462,49 +464,13 @@ def init_win11_transparent_rounded(hwnd: int, opacity_pct: int = 35, frost_blur:
 
 
 def load_data() -> dict[str, Any]:
-    if DATA_FILE.exists():
-        try:
-            data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
-            if isinstance(data, dict) and "days" in data:
-                data.setdefault("long_term", [])
-                meta = data.setdefault("meta", {})
-                meta["app_name"] = WINDOW_TITLE
-                meta.setdefault("version", 2)
-                meta.setdefault("pin_expanded", False)
-                meta.setdefault("long_term_open", True)
-                meta.setdefault("glass_color", DEFAULT_GLASS_COLOR)
-                meta.setdefault("glass_opacity", DEFAULT_GLASS_OPACITY)
-                meta.setdefault("frost_blur", DEFAULT_FROST_BLUR)
-                meta.setdefault("language", DEFAULT_LANGUAGE)
-                meta.setdefault("close_action", DEFAULT_CLOSE_ACTION)
-                meta.setdefault("always_on_top", DEFAULT_ALWAYS_ON_TOP)
-                meta.setdefault("panel_width", PANEL_W)
-                meta.setdefault("panel_height", PANEL_H)
-                meta["auto_start"] = get_auto_start_enabled()
-                return data
-        except Exception:
-            pass
-    data = build_default_schedule()
-    data.setdefault("long_term", [])
-    meta = data.setdefault("meta", {})
-    meta.setdefault("long_term_open", True)
-    meta["glass_color"] = DEFAULT_GLASS_COLOR
-    meta["glass_opacity"] = DEFAULT_GLASS_OPACITY
-    meta["frost_blur"] = DEFAULT_FROST_BLUR
-    meta["language"] = DEFAULT_LANGUAGE
-    meta["close_action"] = DEFAULT_CLOSE_ACTION
-    meta["always_on_top"] = DEFAULT_ALWAYS_ON_TOP
-    meta["panel_width"] = PANEL_W
-    meta["panel_height"] = PANEL_H
-    meta["auto_start"] = get_auto_start_enabled()
-    save_data(data)
+    data = store.read_data(DATA_FILE, create_if_missing=True)
+    data.setdefault("meta", {})["auto_start"] = get_auto_start_enabled()
     return data
 
 
-def save_data(data: dict[str, Any]) -> None:
-    tmp = DATA_FILE.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    tmp.replace(DATA_FILE)
+def save_data(data: dict[str, Any]) -> int:
+    return store.write_data(data, DATA_FILE)
 
 
 class IslandAPI:
@@ -516,6 +482,16 @@ class IslandAPI:
         self._window: webview.Window | None = None
         self._lock = threading.Lock()
         self._data = load_data()
+        self._last_saved_revision = int(self._data.get("meta", {}).get("revision") or 0)
+        self._last_file_sig = self._stat_data_file()
+        self._watch_stop = threading.Event()
+        self._watcher_started = False
+        self._syncer = kairo_sync.KairoSyncWatcher(
+            data_file=DATA_FILE,
+            on_change=self._on_sync_data_changed,
+            inbox_interval=2.0,
+            source_interval=30.0,
+        )
         self._expanded = False
         self._picking_dialog = False
         self._interacting = False
@@ -527,6 +503,72 @@ class IslandAPI:
         self._tray_hicon = None
         self._tray_items: dict[str, Any] = {}
         self._screen_w, self._screen_h = self._detect_screen_size()
+
+    def _stat_data_file(self) -> tuple[int, int] | None:
+        try:
+            st = DATA_FILE.stat()
+            return (int(st.st_mtime_ns), int(st.st_size))
+        except OSError:
+            return None
+
+    def _sync_memory_from_disk_locked(self, data: dict[str, Any], rev: int) -> None:
+        data.setdefault("meta", {})["auto_start"] = get_auto_start_enabled()
+        self._data = data
+        self._last_saved_revision = int(rev)
+        self._last_file_sig = self._stat_data_file()
+
+    def _start_file_watcher(self) -> None:
+        if self._watcher_started:
+            return
+        self._watcher_started = True
+
+        def _watch_loop() -> None:
+            while not self._watch_stop.wait(1.0):
+                sig = self._stat_data_file()
+                if sig is None or sig == self._last_file_sig:
+                    continue
+                self._last_file_sig = sig
+                try:
+                    fresh = store.read_data(DATA_FILE, create_if_missing=False)
+                except Exception:
+                    continue
+                fresh_rev = int(fresh.get("meta", {}).get("revision") or 0)
+                with self._lock:
+                    if fresh_rev == self._last_saved_revision:
+                        continue
+                    self._sync_memory_from_disk_locked(fresh, fresh_rev)
+                    payload = fresh
+                if self._window is not None:
+                    try:
+                        js_arg = json.dumps(payload, ensure_ascii=False)
+                        self._window.evaluate_js(
+                            f"window.__islandOnExternalData && window.__islandOnExternalData({js_arg})"
+                        )
+                    except Exception:
+                        pass
+
+        threading.Thread(target=_watch_loop, daemon=True).start()
+
+    def _stop_file_watcher(self) -> None:
+        self._watch_stop.set()
+        try:
+            self._syncer.stop()
+        except Exception:
+            pass
+
+    def _on_sync_data_changed(self, fresh: dict[str, Any]) -> None:
+        fresh_rev = int(fresh.get("meta", {}).get("revision") or 0)
+        with self._lock:
+            self._sync_memory_from_disk_locked(fresh, fresh_rev)
+            payload = self._data
+        if self._window is not None:
+            try:
+                js_arg = json.dumps(payload, ensure_ascii=False)
+                self._window.evaluate_js(
+                    f"window.__islandOnExternalData && window.__islandOnExternalData({js_arg})"
+                )
+            except Exception:
+                pass
 
     def _detect_screen_size(self) -> tuple[int, int]:
         try:
@@ -976,6 +1018,18 @@ class IslandAPI:
         def _worker() -> None:
             time.sleep(0.05)
             self._init_native_window_once()
+            try:
+                py_exe = Path(sys.executable)
+                console_py = py_exe.with_name("python.exe")
+                kairo_sync.write_runtime_pointer(
+                    data_file=DATA_FILE,
+                    app_dir=APP_DIR,
+                    python_exe=str(console_py if console_py.exists() else py_exe),
+                )
+            except Exception:
+                pass
+            self._start_file_watcher()
+            self._syncer.start()
             self._schedule_memory_trim(4.0)
         threading.Thread(target=_worker, daemon=True).start()
 
@@ -1019,24 +1073,57 @@ class IslandAPI:
                 if not ok:
                     err_msg = err
                 meta["auto_start"] = get_auto_start_enabled()
-            save_data(self._data)
+            if "sync_sources" in patch and isinstance(patch["sync_sources"], dict):
+                cur_sync = meta.get("sync_sources")
+                if not isinstance(cur_sync, dict):
+                    cur_sync = dict(store.DEFAULT_SYNC_SOURCES)
+                for sk in ("antigravity", "dsh", "inbox"):
+                    if sk in patch["sync_sources"]:
+                        cur_sync[sk] = bool(patch["sync_sources"][sk])
+                meta["sync_sources"] = cur_sync
+            merged, new_rev = store.save_ui_snapshot(
+                self._data, DATA_FILE, base_revision=self._last_saved_revision
+            )
+            self._sync_memory_from_disk_locked(merged, new_rev)
+            meta = self._data.get("meta", {})
             res_meta = {
                 "language": meta.get("language", DEFAULT_LANGUAGE),
                 "close_action": meta.get("close_action", DEFAULT_CLOSE_ACTION),
                 "always_on_top": bool(meta.get("always_on_top", DEFAULT_ALWAYS_ON_TOP)),
                 "auto_start": bool(meta.get("auto_start", False)),
+                "sync_sources": dict(meta.get("sync_sources") or store.DEFAULT_SYNC_SOURCES),
+                "revision": new_rev,
             }
         if top_changed:
             self._apply_always_on_top(want_top)
         if lang_changed:
             self._update_tray_language()
-        return {"ok": not bool(err_msg), "error": err_msg, **res_meta}
+        sync_info = None
+        fresh_data = None
+        if "sync_sources" in patch:
+            try:
+                sync_info = self._syncer.sync_now()
+                fresh = store.read_data(DATA_FILE, create_if_missing=False)
+                fresh_rev = int(fresh.get("meta", {}).get("revision") or 0)
+                with self._lock:
+                    self._sync_memory_from_disk_locked(fresh, fresh_rev)
+                    fresh_data = self._data
+            except Exception:
+                pass
+        res: dict[str, Any] = {"ok": not bool(err_msg), "error": err_msg, **res_meta}
+        if sync_info is not None:
+            res["sync"] = sync_info
+        if fresh_data is not None:
+            res["data"] = fresh_data
+        return res
 
     def save_all(self, new_data: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
-            self._data = new_data
-            save_data(self._data)
-            return {"ok": True}
+            merged, new_rev = store.save_ui_snapshot(
+                new_data, DATA_FILE, base_revision=self._last_saved_revision
+            )
+            self._sync_memory_from_disk_locked(merged, new_rev)
+            return {"ok": True, "revision": new_rev, "data": merged}
 
     def set_appearance(
         self,
@@ -1057,7 +1144,10 @@ class IslandAPI:
                 meta["frost_blur"] = bool(frost_blur)
             cur_frost = bool(meta.get("frost_blur", DEFAULT_FROST_BLUR))
             if persist_now:
-                save_data(self._data)
+                merged, new_rev = store.save_ui_snapshot(
+                    self._data, DATA_FILE, base_revision=self._last_saved_revision
+                )
+                self._sync_memory_from_disk_locked(merged, new_rev)
         self._update_backdrop_if_needed(opacity_pct, cur_frost)
         return {
             "ok": True,
@@ -1158,7 +1248,10 @@ class IslandAPI:
                         meta = self._data.setdefault("meta", {})
                         meta["panel_width"] = log_w
                         meta["panel_height"] = log_h
-                        save_data(self._data)
+                        merged, new_rev = store.save_ui_snapshot(
+                            self._data, DATA_FILE, base_revision=self._last_saved_revision
+                        )
+                        self._sync_memory_from_disk_locked(merged, new_rev)
 
         threading.Thread(target=_loop, daemon=True).start()
         return {"ok": True}
@@ -1271,7 +1364,162 @@ class IslandAPI:
         except Exception as exc:
             return {"ok": False, "message": str(exc)}
 
+    def set_task_status(
+        self, task_id: str, status: str, date_str: str = "", summary: str = ""
+    ) -> dict[str, Any]:
+        try:
+            res = store.set_task_status(
+                data_file=DATA_FILE,
+                task_id=str(task_id),
+                status=str(status),
+                date_str=str(date_str) or None,
+                summary=summary if summary else None,
+            )
+            fresh = store.read_data(DATA_FILE, create_if_missing=False)
+            with self._lock:
+                self._sync_memory_from_disk_locked(fresh, res["revision"])
+            return {"ok": True, "data": fresh, "revision": res["revision"]}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    def request_task_retry(self, task_id: str, date_str: str = "") -> dict[str, Any]:
+        try:
+            res = store.request_retry(
+                data_file=DATA_FILE,
+                task_id=str(task_id),
+                date_str=str(date_str) or None,
+            )
+            fresh = store.read_data(DATA_FILE, create_if_missing=False)
+            with self._lock:
+                self._sync_memory_from_disk_locked(fresh, res["revision"])
+            return {"ok": True, "mode": "retry_queued", "data": fresh, "revision": res["revision"]}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    def sync_sources_now(self) -> dict[str, Any]:
+        """Manually rescan local Agent schedule sources and ingest any pending inbox reports."""
+        try:
+            info = self._syncer.sync_now()
+            fresh = store.read_data(DATA_FILE, create_if_missing=False)
+            fresh_rev = int(fresh.get("meta", {}).get("revision") or 0)
+            with self._lock:
+                self._sync_memory_from_disk_locked(fresh, fresh_rev)
+                payload = self._data
+            return {"ok": True, "sync": info, "data": payload, "revision": fresh_rev}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    def open_inbox_folder(self) -> dict[str, Any]:
+        try:
+            idir = kairo_sync.global_inbox_dir()
+            idir.mkdir(parents=True, exist_ok=True)
+            os.startfile(str(idir))  # type: ignore[attr-defined]
+            return {"ok": True}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    def open_skill_folder(self) -> dict[str, Any]:
+        try:
+            sdir = APP_DIR / "skills" / "kairo-report"
+            target = sdir if sdir.exists() else APP_DIR
+            os.startfile(str(target))  # type: ignore[attr-defined]
+            return {"ok": True}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    def install_agent_skill(self) -> dict[str, Any]:
+        try:
+            res = kairo_installer.install_kairo_skill()
+            return res
+        except Exception as exc:
+            return {"ok": False, "error": str(exc), "installed_to": [], "targets": []}
+
+    def uninstall_agent_skill(self) -> dict[str, Any]:
+        try:
+            res = kairo_installer.uninstall_kairo_skill()
+            return res
+        except Exception as exc:
+            return {"ok": False, "error": str(exc), "removed_from": [], "targets": []}
+
+    def open_task_log(self, log_file: str) -> dict[str, Any]:
+        try:
+            p = store.resolve_log_path(str(log_file or ""), DATA_FILE)
+            if p is None or not p.exists():
+                return {"ok": False, "message": "Log file not found"}
+            os.startfile(str(p))  # type: ignore[attr-defined]
+            return {"ok": True}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    def get_sync_board_info(self) -> dict[str, Any]:
+        py_exe = Path(sys.executable)
+        console_py = py_exe.with_name("python.exe")
+        py_cmd = str(console_py if console_py.exists() else py_exe)
+        report_script = str(APP_DIR / "kairo_report.py")
+        inbox_dir = str(kairo_sync.global_inbox_dir())
+        skill_dir = str(APP_DIR / "skills" / "kairo-report")
+        sync_info = self._syncer.get_last_sync_info()
+
+        cli_example = (
+            f'"{py_cmd}" "{report_script}" '
+            '--title "每日自动备份" --tool Antigravity --status done --summary "备份完成"'
+        )
+        inbox_json_example = json.dumps(
+            {
+                "title": "每日自动备份",
+                "tool": "Antigravity",
+                "status": "done",
+                "summary": "备份完成，共 42 条会话",
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        prompt_templates = {
+            "zh-CN": (
+                f"任务执行结束后，请向 Kairo 桌面看板汇报本次结果（无需 MCP）：\n"
+                f"运行命令：\"{py_cmd}\" \"{report_script}\" --title \"<任务名称>\" --tool \"<工具名>\" "
+                f"--status <done|failed> --summary \"<一句话结果摘要>\"\n"
+                f"或直接往目录 \"{inbox_dir}\" 写入一个 .json 文件，包含 title、tool、status、summary 字段。"
+            ),
+            "zh-TW": (
+                f"任務執行結束後，請向 Kairo 桌面看板回報本次結果（無需 MCP）：\n"
+                f"執行指令：\"{py_cmd}\" \"{report_script}\" --title \"<任務名稱>\" --tool \"<工具名>\" "
+                f"--status <done|failed> --summary \"<一句話結果摘要>\"\n"
+                f"或直接往目錄 \"{inbox_dir}\" 寫入一個 .json 檔，包含 title、tool、status、summary 欄位。"
+            ),
+            "en": (
+                f"After finishing this scheduled task, report the outcome to my Kairo desktop board (no MCP needed):\n"
+                f"Run: \"{py_cmd}\" \"{report_script}\" --title \"<task title>\" --tool \"<agent name>\" "
+                f"--status <done|failed> --summary \"<one-line summary>\"\n"
+                f"Or drop a .json file into \"{inbox_dir}\" with title, tool, status, and summary fields."
+            ),
+            "ja": (
+                f"この定期タスク完了後、Kairo デスクトップボードへ結果を報告してください（MCP 不要）：\n"
+                f"実行: \"{py_cmd}\" \"{report_script}\" --title \"<タスク名>\" --tool \"<ツール名>\" "
+                f"--status <done|failed> --summary \"<結果の一言要約>\"\n"
+                f"または \"{inbox_dir}\" に title・tool・status・summary を含む .json ファイルを保存してください。"
+            ),
+            "ko": (
+                f"이 예약 작업이 끝나면 Kairo 데스크톱 보드에 결과를 보고해 주세요 (MCP 불필요):\n"
+                f"실행: \"{py_cmd}\" \"{report_script}\" --title \"<작업 이름>\" --tool \"<도구 이름>\" "
+                f"--status <done|failed> --summary \"<한 줄 요약>\"\n"
+                f"또는 \"{inbox_dir}\" 폴더에 title, tool, status, summary가 담긴 .json 파일을 저장하세요."
+            ),
+        }
+        return {
+            "ok": True,
+            "sync": sync_info,
+            "skill_targets": kairo_installer.detect_agent_skill_targets(),
+            "inbox_dir": inbox_dir,
+            "skill_dir": skill_dir,
+            "report_script": report_script,
+            "cli_example": cli_example,
+            "inbox_json_example": inbox_json_example,
+            "prompt_templates": prompt_templates,
+        }
+
     def close_app(self) -> None:
+        self._stop_file_watcher()
         self._dispose_tray()
         if self._window:
             self._window.destroy()
@@ -1340,6 +1588,7 @@ def main() -> None:
 
     def on_closing() -> None:
         stop_wake.set()
+        api._stop_file_watcher()
         api._dispose_tray()
 
     window.events.loaded += on_loaded
@@ -1356,6 +1605,7 @@ def main() -> None:
         webview.start(gui="edgechromium", debug=("--debug" in sys.argv))
     finally:
         stop_wake.set()
+        api._stop_file_watcher()
         api._dispose_tray()
         if wake_event:
             kernel32.CloseHandle(wake_event)

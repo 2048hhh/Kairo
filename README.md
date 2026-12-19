@@ -1,8 +1,8 @@
 <div align="center">
   <img src="kairo_icon.png" width="108" alt="Kairo icon" />
   <h1>Kairo</h1>
-  <p><b>A minimalist Windows 11 floating glass calendar &amp; quick-link Dynamic Island.</b></p>
-  <p>极简 Windows 11 悬浮玻璃日历与本地/网页快捷启动岛 · Built with <b>Vibe Coding</b></p>
+  <p><b>A minimalist Windows 11 floating glass calendar, quick-link launcher &amp; zero-MCP automation report board.</b></p>
+  <p>极简 Windows 11 悬浮玻璃日历、快捷启动岛与零 MCP 自动化战报板 · Built with <b>Vibe Coding</b></p>
 
   <p>
     <img src="https://img.shields.io/badge/Platform-Windows_11-111111?style=for-the-badge" alt="Windows 11" />
@@ -22,14 +22,44 @@
 
 ## Features · 功能特性
 
-- **Dynamic Island Experience** — Stays as a compact top-edge pill (`336×40`) when idle so it stays out of your way; clicks open into a full calendar & task panel and auto-collapses when unfocused (with a pin lock toggle `📌`).
+- **Dynamic Island Experience** — Stays as a compact top-edge pill (`336×40`) when idle; clicks open into a full calendar & task panel and auto-collapses when unfocused (with a pin lock toggle `📌`). Shows the next timed task (e.g. `23:10 ...`) and surfaces running/failed status dots directly on the collapsed pill.
 - **True Smooth Glass & Native Win11 Corners** — Uses Windows 11 hardware-anti-aliased rounded corners (`DWMWA_WINDOW_CORNER_PREFERENCE`) and per-pixel DWM transparency. Adjust glass color freely and slide opacity smoothly from `0%` (crystal-clear desktop behind floating text) to `100%` (solid color), plus an optional Win11 Acrylic frost toggle.
-- **One-Click Web & Local Launchers** — Attach web URLs (`https://...`) and local files or folders (via native Windows file/folder dialogs) directly to any daily task and open them in one click.
-- **Fast Mouse-Wheel Navigation & Postpone** — Scroll horizontally across the all-events overview strip, scroll day-by-day on both week and month calendar views, scroll vertically through daily tasks, and postpone any task (`+1d / +2d / +7d` or arbitrary date picker) while keeping all attached links intact.
-- **Long-Term Goals & Flexible Recurrence** — Dedicated collapsible Long-Term Tasks section supporting date ranges (e.g. `2026.2.6–2026.6.12`), weekly weekday recurrence (e.g. Mon/Wed/Sun), and an inline multi-select month calendar for arbitrary dates. Matched dates automatically highlight on the calendar and appear in daily views with independent per-day checkoffs.
-- **Browser-Like Free Resizing & Desktop Clamping** — Drag any of the 4 edges or 4 corners of the expanded panel to resize width and height (`340×380` minimum up to the desktop work area) with persistent size memory. Movement and expansion stay strictly clamped inside the desktop working area.
-- **System Tray & Single-Instance Lock** — Hidden from the Windows taskbar (`WS_EX_TOOLWINDOW`), living quietly in the system tray ("Show hidden icons") with a quick context menu and a Windows named Mutex (`CreateMutexW`) that prevents duplicate instances and wakes the running window on re-launch.
-- **Dedicated Full-Page Settings View** — Switches into a clean GitHub-style Settings page (responsive top tabs or left sidebar navigation on wider windows) covering Appearance, **5 languages** (`简体中文`, `繁體中文`, `English`, `日本語`, `한국어`, synced with the system tray menu), Launch at Startup (`HKCU\...\Run`), Always-on-Top toggle, configurable window-close behavior with first-close prompt, and Local Data access.
+- **Exact `HH:MM` Time, Editing & Advance/Postpone Scheduler** — Every daily task supports optional exact `HH:MM` time (auto-sorted chronologically ahead of all-day tasks), full inline editing, and a unified **Advance / Postpone** panel supporting `±N hr M min` (auto-rolls across midnight), `±N days`, and an interactive month calendar picker.
+- **One-Click Web & Local Launchers** — Attach web URLs (`https://...`) and local files or folders (via native Windows file/folder dialogs) directly to any task and open them in one click.
+- **Unified Task Statuses (`✓ / × / ○ / Running`), Filter Bar & Run Logs** — Left-click toggles `pending ↔ done (✓)`; right-click or click `× Fail` marks any task failed (`×`); past-due pending tasks automatically turn into a yellow overdue circle (`○`) on both the card and collapsed pill. Filter daily tasks by `All / Personal / Agent / Overdue / Failed`, preview one-line run summaries directly on each card, and expand terminal-style log drawers or open full `.log` files in one click.
+- **Zero-MCP Automation Sync & Report Board** — Instead of reinventing a command runner or fighting per-client MCP configs, let each AI Agent keep running its own native automations while Kairo acts as your unified desktop board:
+  - **Read-only local schedule sync (`kairo_sync.py`)**: Auto-discovers active scheduled automations from **Antigravity** (`~/.gemini/config/sidecars/*/sidecar.json`) and **DeepSeek Harness** (`~/.dsh/storages/schedule.json`), plotting upcoming runs onto your calendar automatically (metadata-cached idle watcher, toggles in Settings → Sync & Reports).
+  - **Universal `kairo-report` Skill (`skills/kairo-report/SKILL.md`)**: Install once into DSH, Antigravity, Claude Code, Codex, or Cursor so any scheduled task knows to drop a tiny JSON report into `~/.kairo/inbox/` — zero hardcoded paths, works regardless of where Kairo is placed.
+  - **Drop-in Report Inbox (`~/.kairo/inbox/*.json` & `inbox/*.json`) + One-Line CLI (`kairo_report.py`)**: Any Agent automation or shell script can drop a tiny JSON file or run one CLI command to mark a task `✓` / `×` with a summary and log — zero MCP setup, zero HTTP ports, zero context-window bloat.
+- **Long-Term Goals & Flexible Recurrence** — Collapsible Long-Term Tasks section supporting date ranges, weekly weekday recurrence, and an inline multi-select month calendar with independent per-day checkoffs.
+- **Browser-Like Free Resizing, System Tray & Single-Instance Lock** — 8-edge/corner resizing clamped inside the desktop working area, hidden from the taskbar (`WS_EX_TOOLWINDOW`), localized system tray menu, Windows Mutex (`CreateMutexW`), and a GitHub-style full-page Settings view in **5 languages** (`简体中文`, `繁體中文`, `English`, `日本語`, `한국어`).
+
+---
+
+## Zero-MCP Report Examples · 零 MCP 汇报示例
+
+**Option 1 — Install the bundled universal Skill once (`skills/kairo-report/SKILL.md`)**
+
+Copy `skills/kairo-report/` into your Agent's skills directory (DSH, Antigravity, Claude Code, Codex, Cursor). Whenever a scheduled automation finishes or fails, the Agent drops a tiny JSON report into `~/.kairo/inbox/` automatically (no hardcoded paths needed).
+
+**Option 2 — Drop a JSON file into `~/.kairo/inbox/` (or `<kairo>/inbox/`)** (picked up automatically within ~2 seconds):
+
+```json
+{
+  "title": "Daily Auto Backup",
+  "tool": "Antigravity",
+  "status": "done",
+  "summary": "Backed up 42 conversations (18.4 MB)"
+}
+```
+
+**Option 3 — Run one CLI command** (works even when Kairo is closed):
+
+```bash
+python kairo_report.py --title "Daily Auto Backup" --tool Antigravity --status done --summary "Backed up 42 conversations"
+```
+
+You can also copy a ready-to-paste Agent prompt template directly from **Settings → 🔄 Sync & Reports**.
 
 ---
 
@@ -39,11 +69,11 @@ Measured on Windows 11 (64-bit, Edge WebView2 Runtime) while collapsed in idle s
 
 | Metric | Measured Value | Notes |
 | :--- | :--- | :--- |
-| **Idle CPU** | `~0.0%` | Event-driven; zero active polling loop when idle |
-| **Idle Working Set (Task Manager)** | `~34 MB` | Trims cold pages via Win32 `EmptyWorkingSet` when collapsed |
-| **Private Commit Memory** | `~155 MB` | Python + Edge WebView2 low-memory profile (GPU/WebGL/extensions disabled) |
+| **Idle CPU** | `~0.0%` | Lightweight 1s file `stat` check, 2s inbox check & 30s read-only source sync |
+| **Idle Working Set (Task Manager)** | `~16–34 MB` | Trims cold pages via Win32 `EmptyWorkingSet` when collapsed |
+| **Private Commit Memory** | `~152–155 MB` | Python + Edge WebView2 low-memory profile (GPU/WebGL/extensions disabled) |
 
-*Transparency note:* Because the UI runs on `pywebview` (Microsoft Edge WebView2) rather than a pure C++/Win32 UI, Chromium sub-processes still hold ~155 MB of committed virtual/private memory even when idle working set is trimmed.
+*Transparency note:* Because the UI runs on `pywebview` (Microsoft Edge WebView2) rather than a pure C++/Win32 UI, Chromium sub-processes still hold ~152 MB of committed virtual/private memory even when idle working set is trimmed.
 
 ---
 
@@ -55,28 +85,41 @@ Measured on Windows 11 (64-bit, Edge WebView2 Runtime) while collapsed in idle s
 
 ---
 
-## Quick Start · 快速开始
+## Quick Start · 快速开始（支持直接交给 AI Agent 一键安装）
+
+### Option A — Hand this GitHub link to your AI Agent · 直接丢给 Agent 安装
+
+Paste `https://github.com/2048hhh/Kairo` into **DeepSeek Harness (DSH)**, **Antigravity**, **Claude Code**, **Codex**, or **Cursor** and tell it to install Kairo. The Agent can set up everything in one command:
 
 ```bash
 git clone https://github.com/2048hhh/Kairo.git
 cd Kairo
-pip install -r requirements.txt
+python install.py --launch
 ```
 
-Run directly with Python:
+What `python install.py` automatically does:
+1. Installs `pywebview` from `requirements.txt` if missing.
+2. Initializes the global zero-MCP report inbox (`~/.kairo/inbox/`) and path pointer (`~/.kairo/runtime.json`).
+3. Detects installed local Agents (`~/.dsh`, `~/.gemini/config`, `~/.claude`, `~/.codex`, `~/.cursor`) and installs the bundled `skills/kairo-report/SKILL.md` into them automatically (never creates directories for Agents you don't have).
+4. With `--launch`, starts Kairo silently in the background via `launch_kairo.vbs` and begins syncing Antigravity / DSH schedules onto your calendar.
+
+*(To skip Skill installation: `python install.py --skip-skill`. To cleanly uninstall the Skill later: `python install.py --uninstall-skill`.)*
+
+### Option B — Manual Launch · 手动启动
 
 ```bash
 python app.py
 ```
 
-Or double-click `launch_kairo.vbs` to launch silently with no console window.
+Or double-click `launch_kairo.vbs` to launch silently with no console window. You can also manage Skill installation anytime from **Settings → 🔄 Sync & Reports**.
 
 ---
 
 ## Data & Privacy · 数据与隐私
 
-- All schedules, links, and preferences are stored **locally** in `schedule_data.json` in the application folder (excluded via `.gitignore`).
-- Zero telemetry, zero analytics, zero cloud sync, and no external network requests made by the app itself (web links only open in your default browser when you click them).
+- All schedules, links, preferences, inbox drops, and execution logs are stored **locally** in `schedule_data.json`, `inbox/`, and `logs/` (all excluded via `.gitignore`).
+- External schedule sync is strictly **read-only** and never modifies external tool configs.
+- Zero telemetry, zero analytics, zero cloud sync, and **zero open network/HTTP ports**.
 
 ---
 
@@ -84,8 +127,15 @@ Or double-click `launch_kairo.vbs` to launch silently with no console window.
 
 ```text
 Kairo/
-├── app.py               # Native Win11 DWM transparency, tray icon, drag/resize clamp, startup & mutex
-├── ui.html              # Self-contained offline UI, 5-language i18n, calendar & settings drawer
+├── app.py               # Win11 DWM transparency, tray, drag/resize clamp, hot-sync watcher & JS bridge
+├── kairo_store.py       # Cross-process file-locked (msvcrt) atomic JSON store, report upsert & log rotation
+├── kairo_sync.py        # Read-only external schedule sync (Antigravity / DSH) & drop-in inbox ingestion
+├── kairo_report.py      # Zero-MCP one-line CLI for reporting Agent/script execution outcomes
+├── install.py           # One-command installer (deps + ~/.kairo/inbox + auto-install Skill for local Agents)
+├── skills/
+│   └── kairo-report/
+│       └── SKILL.md     # Minimalist universal Skill (DSH / Antigravity / Claude Code / Codex / Cursor)
+├── ui.html              # Self-contained offline UI, 5-language i18n, calendar, filter bar & settings
 ├── default_schedule.py  # First-run onboarding sample schedule
 ├── launch_kairo.vbs     # Silent Windows launcher (no console window)
 ├── kairo.ico            # Multi-size Windows icon (16px–256px)
